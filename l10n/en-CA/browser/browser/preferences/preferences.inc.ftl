@@ -332,7 +332,7 @@ vantage-sync-server-sync-disabled = Firefox Sync is turned off. Enable “Firefo
 vantage-sync-server-note = The server root must serve /.well-known/fxa-client-configuration, for example https://sync.example.com. Only use a server you trust: your sign-in data will be sent to it. Sign out before switching.
 
 vantage-profile-location-heading = Profile location
-vantage-profile-location-description = Store the profile in a different folder. Relative paths are resolved against the folder containing vantage-profile.ini. Changes take effect after restarting Vantage.
+vantage-profile-location-description = Store the profile in a different folder, and optionally copy the current profile there. Relative paths are resolved against the folder containing vantage-profile.ini. Changes take effect after restarting Vantage.
 vantage-profile-location-current = Current profile folder: { $path }
 vantage-profile-location-path-label = Folder
 vantage-profile-location-browse = Browse…
@@ -341,7 +341,7 @@ vantage-profile-location-reset = Use default
 vantage-profile-location-saved = Saved. Restart Vantage to use the new location.
 vantage-profile-location-reset-done = Reset. Restart Vantage to return to the default location.
 vantage-profile-location-failed = Could not save the setting: { $error }
-vantage-profile-location-note = This setting is not part of Sync. Close Vantage before moving the profile folder; do not point two installations at the same folder.
+vantage-profile-location-note = This setting is not part of Sync. After migration the old folder is kept; delete it yourself when no longer needed. Do not point two installations at the same folder.
 
 vantage-profile-migration-title = Migrate profile
 vantage-profile-migration-message = Copy the current profile to the new folder? The copy runs on the next start.
@@ -357,4 +357,4 @@ vantage-profile-reset-confirm = This removes the profile location setting. The n
 vantage-profile-reset-confirm-action = Restore default
 vantage-profile-target-not-profile = The target folder is not empty and does not look like a Vantage profile folder. Choose an empty folder or an existing profile folder.
 vantage-profile-switch-warning-nonempty = The target folder already contains a profile. Switching uses that existing data directly and does not copy the current profile. Vantage will restart to apply the change.
-vantage-profile-location-warning = Changing the folder does not copy the current profile. Close Vantage and move the existing folder first if you want to keep your data.
+vantage-profile-location-warning = Migrating copies the current profile to the new folder. Choosing “switch only” does not copy any data.
