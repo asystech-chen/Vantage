@@ -235,9 +235,15 @@ build_target() {
   echo ""
 
   # Step 1: 导出 mozconfig + 准备源码
-  green ">>> [1/3] 导出 MOZCONFIG 并准备源码 (make dir)..."
   export MOZCONFIG="$REPO_ROOT/$mozconfig"
-  make dir
+  if [[ "$dev_flag" == "dev" || "${VANTAGE_INCREMENTAL:-0}" == "1" ]]; then
+    green ">>> [1/3] 增量模式：同步 Vantage 改动 (make sync-tree，保留源码树)..."
+    yellow "⚠️  只同步 pref-pane / settings / l10n / themes；改了 patches/*.patch 或 version 请用 make dir 全量重建"
+    make sync-tree
+  else
+    green ">>> [1/3] 导出 MOZCONFIG 并准备源码 (make dir)..."
+    make dir
+  fi
 
   # Windows 目标：替换 Vantage 7zSFX stub（make dir 后、打包前；CI 之前漏跑导致安装器带 Firefox stub）
   if [[ "$os_type" == "windows" ]]; then

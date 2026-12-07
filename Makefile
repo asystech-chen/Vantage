@@ -1,7 +1,7 @@
 docker_targets=docker-build-image docker-run-build-job docker-remove-image
 woodpecker_targets=fetch-upstream-woodpecker check-patchfail-woodpecker
 testing_targets=full-test test test-linux test-macos test-windows
-.PHONY : help moztree check all clean veryclean distclean patches dir bootstrap fetch build package package-all sign-all package-deb package-rpm package-appimage package-tar package-pe-sfx package-msix checksum run update setup-wasi check-patchfail check-fuzz fixfuzz $(docker_targets) $(woodpecker_targets) $(testing_targets)
+.PHONY : help moztree check all clean veryclean distclean patches dir sync-tree dev bootstrap fetch build package package-all sign-all package-deb package-rpm package-appimage package-tar package-pe-sfx package-msix checksum run update setup-wasi check-patchfail check-fuzz fixfuzz $(docker_targets) $(woodpecker_targets) $(testing_targets)
 
 # Include ~/.local/bin for tools like appimagetool
 export PATH := $(HOME)/.local/bin:$(PATH)
@@ -66,6 +66,9 @@ help :
 	@echo "  fetch       - fetch Firefox source archive."
 	@echo "  dir         - extract Firefox and apply the patches, creating a"
 	@echo "                ready to build librewolf folder."
+	@echo "  sync-tree   - sync Vantage pref-pane/cfg/l10n/themes into the existing"
+	@echo "                source tree (no rm -rf, for incremental dev builds)."
+	@echo "  dev         - sync-tree + build (incremental development build)."
 	@echo "  build       - Build LibreWolf (requires bootstrapped build environment)."
 	@echo "  package     - Package LibreWolf (requires build)."
 	@echo "  package-all - Package as deb/rpm/AppImage/tar.gz (Linux only)."
@@ -216,6 +219,18 @@ dir : $(lw_source_dir)
 	  echo "!!! 源码树 $(lw_source_dir) 不完整（缺少 mach），请删除该目录后重新执行 make dir"; \
 	  exit 1; \
 	}
+
+# 开发期增量：不删除源码树，只把 Vantage 覆盖文件同步进去。
+# 仅覆盖 pref-pane / settings / l10n / themes；改补丁、版本或 Firefox 源码请用 make dir。
+sync-tree : $(lw_source_dir)
+	@test -x "$(lw_source_dir)/mach" || { \
+	  echo "!!! 源码树 $(lw_source_dir) 不完整（缺少 mach），请删除该目录后重新执行 make dir"; \
+	  exit 1; \
+	}
+	./scripts/sync-test-tree.sh $(lw_source_dir)
+
+dev : sync-tree
+	$(MAKE) build
 
 build : $(lw_source_dir)
 	@test -x "$(lw_source_dir)/mach" || { \
