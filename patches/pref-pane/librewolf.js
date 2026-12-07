@@ -962,20 +962,18 @@ var gLibrewolfPane = {
   // ---- 同步服务器（自定义 Firefox Accounts / Sync）----
 
   initSyncServer() {
-    const mode = document.getElementById("vantage-sync-server-mode");
-    const official = document.getElementById("vantage-sync-server-official");
-    const custom = document.getElementById("vantage-sync-server-custom");
-    const row = document.getElementById("vantage-sync-server-custom-row");
+    const customCheckbox = document.getElementById(
+      "vantage-sync-server-custom-checkbox"
+    );
     const controls = document.getElementById(
       "vantage-sync-server-custom-controls"
     );
     const input = document.getElementById("vantage-sync-server-url");
     const testBtn = document.getElementById("vantage-sync-server-test");
     const saveBtn = document.getElementById("vantage-sync-server-save");
-    const resetBtn = document.getElementById("vantage-sync-server-reset");
     const statusEl = document.getElementById("vantage-sync-server-status");
     const signedInEl = document.getElementById("vantage-sync-server-signed-in");
-    if (!mode || !official || !custom || !row || !input || !statusEl) {
+    if (!customCheckbox || !controls || !input || !statusEl) {
       return;
     }
 
@@ -1020,6 +1018,7 @@ var gLibrewolfPane = {
     };
 
     const setStatus = async (id, args) => {
+      statusEl.hidden = false;
       statusEl.textContent = await this._l10n(id, args);
     };
 
@@ -1046,19 +1045,14 @@ var gLibrewolfPane = {
     const syncUi = () => {
       const url = currentURL();
       const useCustom = !!url;
-      official.checked = !useCustom;
-      custom.checked = useCustom;
-      mode.value = useCustom ? "custom" : "official";
-      row.hidden = !useCustom;
-      if (controls) {
-        controls.hidden = !useCustom;
-      }
+      customCheckbox.checked = useCustom;
+      controls.hidden = !useCustom;
       if (url && input.value !== url) {
         input.value = url;
       }
 
       const locked = isLocked();
-      for (const el of [official, custom, input, testBtn, saveBtn, resetBtn]) {
+      for (const el of [customCheckbox, input, testBtn, saveBtn]) {
         if (el) {
           el.disabled = locked;
         }
@@ -1232,26 +1226,20 @@ var gLibrewolfPane = {
       return result.ok;
     };
 
-    official.addEventListener("command", async () => {
+    customCheckbox.addEventListener("command", async () => {
       if (isLocked()) {
         return;
       }
-      try {
-        Services.prefs.clearUserPref(PREF);
-      } catch (e) {}
-      resetDerivedConfig();
-      syncUi();
-      await setStatus("vantage-sync-server-reset-done");
-    });
-
-    custom.addEventListener("command", () => {
-      if (isLocked()) {
+      if (!customCheckbox.checked) {
+        try {
+          Services.prefs.clearUserPref(PREF);
+        } catch (e) {}
+        resetDerivedConfig();
+        syncUi();
+        await setStatus("vantage-sync-server-reset-done");
         return;
       }
-      row.hidden = false;
-      if (controls) {
-        controls.hidden = false;
-      }
+      controls.hidden = false;
       input.focus();
     });
 
@@ -1279,21 +1267,6 @@ var gLibrewolfPane = {
             : "vantage-sync-server-saved"
         );
         updateSignedInHint();
-      });
-    }
-
-    if (resetBtn) {
-      resetBtn.addEventListener("command", async () => {
-        if (isLocked()) {
-          return;
-        }
-        try {
-          Services.prefs.clearUserPref(PREF);
-        } catch (e) {}
-        resetDerivedConfig();
-        input.value = "";
-        syncUi();
-        await setStatus("vantage-sync-server-reset-done");
       });
     }
 

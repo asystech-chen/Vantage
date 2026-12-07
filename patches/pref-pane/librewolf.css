@@ -68,3 +68,15 @@
 	margin-top: 8px;
 	gap: 8px;
 }
+
+.vantage-sync-server-buttons {
+	margin-top: 8px;
+	gap: 8px;
+}
+
+.vantage-sync-server-buttons > button {
+	flex: 0 0 auto;
+	min-width: 0;
+	width: auto;
+	margin: 0;
+}

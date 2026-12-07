@@ -2988,24 +2988,22 @@ vantage-taskbar-tabs-checkbox =
     .label = 在地址栏显示「添加到任务栏」按钮
 vantage-taskbar-tabs-description = 仅 Windows；Linux 视桌面环境而定。
 
+
 # Vantage：自定义同步服务器
 vantage-sync-server-heading = 同步服务器
-vantage-sync-server-description = 默认使用 Mozilla 的账号与同步服务。也可以改为自建的 Firefox Accounts 服务器，登录和同步数据都会走该服务器。
-vantage-sync-server-official =
-    .label = 使用 Mozilla 官方服务器
-vantage-sync-server-custom =
-    .label = 使用自定义服务器
+vantage-sync-server-description = 默认使用 Mozilla 的账号与同步服务。勾选下面的选项可改用自建的 Firefox Accounts 服务器。
+vantage-sync-server-custom-checkbox =
+    .label = 使用自定义同步服务器
 vantage-sync-server-url-label = 服务器地址
 vantage-sync-server-test = 测试连接
 vantage-sync-server-save = 保存
-vantage-sync-server-reset = 恢复默认
-vantage-sync-server-note = 填写提供 /.well-known/fxa-client-configuration 的 Firefox Accounts 服务器根地址，例如 https://sync.example.com。只填写你信任的服务器：账号登录信息会发送到该服务器。保存后请重启浏览器并重新登录；如果当前已登录，需要先退出登录，否则不会切换到新服务器。
 vantage-sync-server-testing = 正在测试连接…
 vantage-sync-server-ok = 连接成功，服务器提供了所需的账号与同步配置。
 vantage-sync-server-fail = 连接失败：{ $error }
 vantage-sync-server-invalid = 请输入有效的服务器地址（以 https:// 开头）。
 vantage-sync-server-saved = 已保存。请重启浏览器并重新登录后生效。
 vantage-sync-server-saved-signed-in = 已保存。请先退出当前账号再重新登录，否则不会切换到新服务器。
-vantage-sync-server-reset-done = 已恢复 Mozilla 官方服务器。请重启浏览器并重新登录。
+vantage-sync-server-reset-done = 已切换回 Mozilla 官方服务器。请重启浏览器并重新登录。
 vantage-sync-server-locked = 此设置由管理员锁定，无法修改。
 vantage-sync-server-signed-in = 当前已登录。切换服务器前请先退出登录，否则新服务器不会生效。
+vantage-sync-server-note = 服务器根地址需提供 /.well-known/fxa-client-configuration，例如 https://sync.example.com。只填写你信任的服务器：登录信息会发送到该服务器。切换前请先退出登录。

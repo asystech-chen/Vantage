@@ -252,30 +252,23 @@
   <vbox class="indent">
     <label data-l10n-id="vantage-sync-server-description" />
 
-    <radiogroup id="vantage-sync-server-mode">
-      <radio id="vantage-sync-server-official"
-             data-l10n-id="vantage-sync-server-official"
-             value="official" />
-      <radio id="vantage-sync-server-custom"
-             data-l10n-id="vantage-sync-server-custom"
-             value="custom" />
-    </radiogroup>
+    <checkbox id="vantage-sync-server-custom-checkbox"
+              data-l10n-id="vantage-sync-server-custom-checkbox" />
 
-    <vbox id="vantage-sync-server-custom-controls">
-      <hbox id="vantage-sync-server-custom-row" align="center">
+    <vbox id="vantage-sync-server-custom-controls" hidden="true">
+      <hbox align="center">
         <label data-l10n-id="vantage-sync-server-url-label" flex="1" />
-        <html:input type="text" id="vantage-sync-server-url" flex="2"
+        <html:input type="text" id="vantage-sync-server-url" flex="1"
                     placeholder="https://sync.example.com" />
       </hbox>
 
-      <hbox>
+      <hbox class="vantage-sync-server-buttons" pack="start">
         <button id="vantage-sync-server-test" data-l10n-id="vantage-sync-server-test" />
         <button id="vantage-sync-server-save" data-l10n-id="vantage-sync-server-save" />
-        <button id="vantage-sync-server-reset" data-l10n-id="vantage-sync-server-reset" />
       </hbox>
     </vbox>
 
-    <label id="vantage-sync-server-status" />
+    <label id="vantage-sync-server-status" hidden="true" />
     <label id="vantage-sync-server-signed-in"
            data-l10n-id="vantage-sync-server-signed-in"
            class="librewolf-warning"
