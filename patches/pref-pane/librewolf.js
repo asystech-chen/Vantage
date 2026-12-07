@@ -1049,10 +1049,19 @@ var gLibrewolfPane = {
       statusEl.textContent = await this._l10n(id, args);
     };
 
-    const updateSignedInHint = () => {
-      if (signedInEl) {
-        signedInEl.hidden = !isSignedIn();
+    const setHidden = (el, hidden) => {
+      if (!el) {
+        return;
       }
+      if (hidden) {
+        el.setAttribute("hidden", "true");
+      } else {
+        el.removeAttribute("hidden");
+      }
+    };
+
+    const updateSignedInHint = () => {
+      setHidden(signedInEl, !isSignedIn());
     };
 
     // 已登录时不动派生 pref（避免弄坏当前会话）；退出登录时 Firefox 会自己重置。
@@ -1089,7 +1098,7 @@ var gLibrewolfPane = {
         }
       }
       if (syncDisabledEl) {
-        syncDisabledEl.hidden = syncEnabled;
+        setHidden(syncDisabledEl, syncEnabled);
       }
       if (locked) {
         setStatus("vantage-sync-server-locked");

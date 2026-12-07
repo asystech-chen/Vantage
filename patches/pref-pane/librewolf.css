@@ -14,6 +14,13 @@
 	display: inline;
 	font-size: 0.8em;
 }
+
+/* `hidden` must win over the display rules above. */
+.librewolf-warning[hidden],
+#vantage-sync-server-signed-in[hidden],
+#vantage-sync-server-sync-disabled[hidden] {
+	display: none !important;
+}
 #vantage-download-minsize {
 	width: 5em;
 	text-align: end;
