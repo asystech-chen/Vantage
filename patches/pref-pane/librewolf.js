@@ -19,6 +19,7 @@ ChromeUtils.defineLazyGetter(this, "L10n", () => {
   { id: "browser.ml.chat.enabled", type: "bool" },
   { id: "network.dns.disableIPv6", type: "bool" },
   { id: "identity.fxaccounts.enabled", type: "bool" },
+  { id: "identity.fxaccounts.autoconfig.uri", type: "string" },
   { id: "webgl.disabled", type: "bool" },
   { id: "extensions.update.enabled", type: "bool" },
   { id: "extensions.update.autoUpdateDefault", type: "bool" },
@@ -78,6 +79,9 @@ var gLibrewolfPane = {
 
     // ---- 工作区：配置文件 + 标签页群组入口 ----
     this.initWorkspace();
+
+    // ---- 同步服务器：默认 Mozilla，可切换为自建 Firefox Accounts ----
+    this.initSyncServer();
 
     // Set all event listeners on checkboxes
     // AI Chat（主开关，browser.ml.chat.enabled）：勾选时若新侧栏未显示（sidebar.revamp=false）
@@ -953,6 +957,359 @@ var gLibrewolfPane = {
 
     // Notify observers that the UI is now ready
     Services.obs.notifyObservers(window, "librewolf-pane-loaded");
+  },
+
+  // ---- 同步服务器（自定义 Firefox Accounts / Sync）----
+
+  initSyncServer() {
+    const mode = document.getElementById("vantage-sync-server-mode");
+    const official = document.getElementById("vantage-sync-server-official");
+    const custom = document.getElementById("vantage-sync-server-custom");
+    const row = document.getElementById("vantage-sync-server-custom-row");
+    const controls = document.getElementById(
+      "vantage-sync-server-custom-controls"
+    );
+    const input = document.getElementById("vantage-sync-server-url");
+    const testBtn = document.getElementById("vantage-sync-server-test");
+    const saveBtn = document.getElementById("vantage-sync-server-save");
+    const resetBtn = document.getElementById("vantage-sync-server-reset");
+    const statusEl = document.getElementById("vantage-sync-server-status");
+    const signedInEl = document.getElementById("vantage-sync-server-signed-in");
+    if (!mode || !official || !custom || !row || !input || !statusEl) {
+      return;
+    }
+
+    // 一个 pref 就够了：Firefox 会从 <地址>/.well-known/fxa-client-configuration
+    // 读取 auth / oauth / profile / tokenserver，并在下次登录前写入其余 pref。
+    const PREF = "identity.fxaccounts.autoconfig.uri";
+    // 这些是 autoconfig 派生出来的 pref；恢复官方服务器时要一并清掉，
+    // 否则已登录过的 profile 可能继续用旧的自定义地址。
+    const DERIVED_PREFS = [
+      "identity.fxaccounts.remote.root",
+      "identity.fxaccounts.auth.uri",
+      "identity.fxaccounts.remote.oauth.uri",
+      "identity.fxaccounts.remote.profile.uri",
+      "identity.fxaccounts.remote.pairing.uri",
+      "identity.sync.tokenserver.uri",
+    ];
+
+    const currentURL = () => {
+      try {
+        return Services.prefs.getStringPref(PREF, "").trim();
+      } catch (e) {
+        return "";
+      }
+    };
+
+    const isLocked = () => {
+      try {
+        return Services.prefs.prefIsLocked(PREF);
+      } catch (e) {
+        return false;
+      }
+    };
+
+    const isSignedIn = () => {
+      try {
+        return (
+          window.UIState?.get()?.status === window.UIState?.STATUS_SIGNED_IN
+        );
+      } catch (e) {
+        return false;
+      }
+    };
+
+    const setStatus = async (id, args) => {
+      statusEl.textContent = await this._l10n(id, args);
+    };
+
+    const updateSignedInHint = () => {
+      if (signedInEl) {
+        signedInEl.hidden = !isSignedIn();
+      }
+    };
+
+    // 已登录时不动派生 pref（避免弄坏当前会话）；退出登录时 Firefox 会自己重置。
+    const resetDerivedConfig = () => {
+      if (isSignedIn()) {
+        return;
+      }
+      for (const name of DERIVED_PREFS) {
+        try {
+          if (Services.prefs.prefHasUserValue(name)) {
+            Services.prefs.clearUserPref(name);
+          }
+        } catch (e) {}
+      }
+    };
+
+    const syncUi = () => {
+      const url = currentURL();
+      const useCustom = !!url;
+      official.checked = !useCustom;
+      custom.checked = useCustom;
+      mode.value = useCustom ? "custom" : "official";
+      row.hidden = !useCustom;
+      if (controls) {
+        controls.hidden = !useCustom;
+      }
+      if (url && input.value !== url) {
+        input.value = url;
+      }
+
+      const locked = isLocked();
+      for (const el of [official, custom, input, testBtn, saveBtn, resetBtn]) {
+        if (el) {
+          el.disabled = locked;
+        }
+      }
+      if (locked) {
+        setStatus("vantage-sync-server-locked");
+      }
+      updateSignedInHint();
+    };
+
+    // 自动补 https://、去掉末尾斜杠；非法或非 HTTPS 返回 ""。
+    // 本地 http 测试需显式打开 identity.fxaccounts.allowHttp，且仅限本机地址。
+    const normalizeURL = raw => {
+      let value = (raw || "").trim();
+      if (!value) {
+        return "";
+      }
+      // 允许直接粘贴完整的 well-known 地址。
+      value = value.replace(
+        /\/\.well-known\/fxa-client-configuration\/?$/i,
+        ""
+      );
+      if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) {
+        value = "https://" + value;
+      }
+
+      let url;
+      try {
+        url = new URL(value);
+      } catch (e) {
+        return "";
+      }
+      if (!url.hostname || url.username || url.password) {
+        return "";
+      }
+
+      let allowHttp = false;
+      try {
+        allowHttp = Services.prefs.getBoolPref(
+          "identity.fxaccounts.allowHttp",
+          false
+        );
+      } catch (e) {}
+      if (url.protocol !== "https:") {
+        if (url.protocol !== "http:" || !allowHttp) {
+          return "";
+        }
+        if (!["localhost", "127.0.0.1", "::1", "[::1]"].includes(url.hostname)) {
+          return "";
+        }
+      }
+
+      url.hash = "";
+      url.search = "";
+      return url.href.replace(/\/+$/, "");
+    };
+
+    // 用 NetUtil（系统主体）请求，绕过 about:preferences 的 CSP / CORS。
+    const fetchConfig = url => {
+      return new Promise(resolve => {
+        let NetUtil;
+        try {
+          ({ NetUtil } = ChromeUtils.importESModule(
+            "resource://gre/modules/NetUtil.sys.mjs"
+          ));
+        } catch (e) {
+          resolve({ ok: false, error: "NetUtil unavailable" });
+          return;
+        }
+
+        let channel;
+        try {
+          const uri = Services.io.newURI(
+            url + "/.well-known/fxa-client-configuration"
+          );
+          channel = NetUtil.newChannel({ uri, loadUsingSystemPrincipal: true });
+        } catch (e) {
+          resolve({ ok: false, error: "invalid URL" });
+          return;
+        }
+
+        let done = false;
+        const finish = result => {
+          if (done) {
+            return;
+          }
+          done = true;
+          clearTimeout(timer);
+          resolve(result);
+        };
+        const timer = setTimeout(() => {
+          try {
+            channel.cancel(Cr.NS_BINDING_ABORTED);
+          } catch (e) {}
+          finish({ ok: false, error: "timeout" });
+        }, 10000);
+
+        NetUtil.asyncFetch(channel, (stream, statusCode) => {
+          if (!Components.isSuccessCode(statusCode)) {
+            finish({
+              ok: false,
+              error: "network error (0x" + (statusCode >>> 0).toString(16) + ")",
+            });
+            return;
+          }
+
+          let text;
+          try {
+            text = NetUtil.readInputStreamToString(
+              stream,
+              stream.available(),
+              { charset: "UTF-8" }
+            );
+          } catch (e) {
+            finish({ ok: false, error: String(e) });
+            return;
+          }
+
+          let config;
+          try {
+            config = JSON.parse(text);
+          } catch (e) {
+            finish({ ok: false, error: "invalid JSON" });
+            return;
+          }
+
+          const required = [
+            "auth_server_base_url",
+            "oauth_server_base_url",
+            "profile_server_base_url",
+            "sync_tokenserver_base_url",
+          ];
+          const missing = required.filter(
+            key => !config || typeof config[key] !== "string" || !config[key]
+          );
+          if (missing.length) {
+            finish({ ok: false, error: "missing " + missing.join(", ") });
+            return;
+          }
+          const badURLs = required.filter(key => {
+            try {
+              new URL(config[key]);
+              return false;
+            } catch (e) {
+              return true;
+            }
+          });
+          if (badURLs.length) {
+            finish({ ok: false, error: "invalid " + badURLs.join(", ") });
+            return;
+          }
+          finish({ ok: true, config });
+        });
+      });
+    };
+
+    const test = async () => {
+      const url = normalizeURL(input.value);
+      if (!url) {
+        await setStatus("vantage-sync-server-invalid");
+        return false;
+      }
+      input.value = url;
+      await setStatus("vantage-sync-server-testing");
+      const result = await fetchConfig(url);
+      if (result.ok) {
+        await setStatus("vantage-sync-server-ok");
+      } else {
+        await setStatus("vantage-sync-server-fail", { error: result.error });
+      }
+      return result.ok;
+    };
+
+    official.addEventListener("command", async () => {
+      if (isLocked()) {
+        return;
+      }
+      try {
+        Services.prefs.clearUserPref(PREF);
+      } catch (e) {}
+      resetDerivedConfig();
+      syncUi();
+      await setStatus("vantage-sync-server-reset-done");
+    });
+
+    custom.addEventListener("command", () => {
+      if (isLocked()) {
+        return;
+      }
+      row.hidden = false;
+      if (controls) {
+        controls.hidden = false;
+      }
+      input.focus();
+    });
+
+    if (testBtn) {
+      testBtn.addEventListener("command", test);
+    }
+
+    if (saveBtn) {
+      saveBtn.addEventListener("command", async () => {
+        const url = normalizeURL(input.value);
+        if (!url) {
+          await setStatus("vantage-sync-server-invalid");
+          return;
+        }
+        input.value = url;
+        try {
+          Services.prefs.setStringPref(PREF, url);
+        } catch (e) {
+          await setStatus("vantage-sync-server-fail", { error: String(e) });
+          return;
+        }
+        await setStatus(
+          isSignedIn()
+            ? "vantage-sync-server-saved-signed-in"
+            : "vantage-sync-server-saved"
+        );
+        updateSignedInHint();
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener("command", async () => {
+        if (isLocked()) {
+          return;
+        }
+        try {
+          Services.prefs.clearUserPref(PREF);
+        } catch (e) {}
+        resetDerivedConfig();
+        input.value = "";
+        syncUi();
+        await setStatus("vantage-sync-server-reset-done");
+      });
+    }
+
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        test();
+      }
+    });
+
+    // about:config 或外部修改后同步界面。
+    try {
+      Preferences.get(PREF).on("change", syncUi);
+    } catch (e) {}
+
+    syncUi();
   },
 
   // ---- About Vantage ----

@@ -307,3 +307,25 @@ vantage-workspace-note = The Workspaces button on the toolbar opens the same ent
 vantage-taskbar-tabs-checkbox =
     .label = Show the “Add to taskbar” button in the address bar
 vantage-taskbar-tabs-description = Windows only. On Linux it depends on the desktop environment.
+
+# Vantage: custom Sync server
+vantage-sync-server-heading = Sync server
+vantage-sync-server-description = By default Vantage uses Mozilla’s account and Sync services. You can point both sign-in and sync data at a self-hosted Firefox Accounts server instead.
+vantage-sync-server-official =
+    .label = Use Mozilla’s servers
+vantage-sync-server-custom =
+    .label = Use a custom server
+vantage-sync-server-url-label = Server address
+vantage-sync-server-test = Test connection
+vantage-sync-server-save = Save
+vantage-sync-server-reset = Restore default
+vantage-sync-server-note = Enter the root address of a Firefox Accounts server that serves /.well-known/fxa-client-configuration, for example https://sync.example.com. Only use a server you trust: your account sign-in data will be sent to it. After saving, restart the browser and sign in again. If you are already signed in, sign out first, otherwise the new server will not be used.
+vantage-sync-server-testing = Testing connection…
+vantage-sync-server-ok = Connection successful. The server provides the required account and Sync configuration.
+vantage-sync-server-fail = Connection failed: { $error }
+vantage-sync-server-invalid = Enter a valid server address starting with https://.
+vantage-sync-server-saved = Saved. Restart the browser and sign in again for the change to take effect.
+vantage-sync-server-saved-signed-in = Saved. Sign out of the current account first, then sign in again; otherwise the new server will not be used.
+vantage-sync-server-reset-done = Restored the default Mozilla servers. Restart the browser and sign in again.
+vantage-sync-server-locked = This setting is managed by an administrator and cannot be changed.
+vantage-sync-server-signed-in = You are currently signed in. Sign out before switching servers, or the new server will not be used.

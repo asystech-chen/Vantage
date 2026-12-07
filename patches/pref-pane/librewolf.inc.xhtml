@@ -247,6 +247,44 @@
 </groupbox>
 
 <groupbox hidden="true" data-category="paneVantage">
+  <html:h2 data-l10n-id="vantage-sync-server-heading" />
+
+  <vbox class="indent">
+    <label data-l10n-id="vantage-sync-server-description" />
+
+    <radiogroup id="vantage-sync-server-mode">
+      <radio id="vantage-sync-server-official"
+             data-l10n-id="vantage-sync-server-official"
+             value="official" />
+      <radio id="vantage-sync-server-custom"
+             data-l10n-id="vantage-sync-server-custom"
+             value="custom" />
+    </radiogroup>
+
+    <vbox id="vantage-sync-server-custom-controls">
+      <hbox id="vantage-sync-server-custom-row" align="center">
+        <label data-l10n-id="vantage-sync-server-url-label" flex="1" />
+        <html:input type="text" id="vantage-sync-server-url" flex="2"
+                    placeholder="https://sync.example.com" />
+      </hbox>
+
+      <hbox>
+        <button id="vantage-sync-server-test" data-l10n-id="vantage-sync-server-test" />
+        <button id="vantage-sync-server-save" data-l10n-id="vantage-sync-server-save" />
+        <button id="vantage-sync-server-reset" data-l10n-id="vantage-sync-server-reset" />
+      </hbox>
+    </vbox>
+
+    <label id="vantage-sync-server-status" />
+    <label id="vantage-sync-server-signed-in"
+           data-l10n-id="vantage-sync-server-signed-in"
+           class="librewolf-warning"
+           hidden="true" />
+    <label data-l10n-id="vantage-sync-server-note" />
+  </vbox>
+</groupbox>
+
+<groupbox hidden="true" data-category="paneVantage">
   <html:h2 data-l10n-id="vantage-download-speed-heading" />
 
   <vbox>
