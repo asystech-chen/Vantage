@@ -3025,11 +3025,14 @@ vantage-profile-location-note = 此设置不属于同步。移动配置文件前
 
 vantage-profile-migration-title = 迁移配置文件
 vantage-profile-migration-message = 要把当前配置复制到新目录吗？复制会在下次启动时进行。
-vantage-profile-migration-retention = 旧目录会暂时保留，并在 7 天后自动删除。确认新配置正常前请不要删除旧目录。
+vantage-profile-migration-retention = 旧目录会保留，不会自动删除；确认新配置正常后可自行删除。
 vantage-profile-migration-nonempty = 目标目录非空，无法自动迁移。你仍然可以仅切换目录。
 vantage-profile-migration-migrate = 迁移并重启
 vantage-profile-migration-switch = 仅切换目录，不复制
 vantage-profile-migration-cancel = 取消
 vantage-profile-switch-warning = 当前配置不会复制到新目录。继续后将切换到新目录并重启 Vantage；若新目录为空，会使用全新配置。旧目录会保留。
 vantage-profile-switch-confirm = 仍然切换并重启
+vantage-profile-reset-confirm-title = 恢复默认位置
+vantage-profile-reset-confirm = 将删除配置文件位置设置，下次启动回到默认 profile。当前配置不会被复制或移动。
+vantage-profile-reset-confirm-action = 恢复默认
 vantage-profile-location-warning = 更换文件夹不会复制当前配置文件。若要保留数据，请先关闭 Vantage 并移动原文件夹。

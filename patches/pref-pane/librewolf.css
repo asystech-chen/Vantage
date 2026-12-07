@@ -135,6 +135,13 @@
 	gap: 8px;
 }
 
+.vantage-migration-buttons > button {
+	flex: 0 0 auto;
+	min-width: 0;
+	width: auto;
+	margin: 0;
+}
+
 #vantage-profile-migration-switch {
 	background-color: #8b0000 !important;
 	color: #fff !important;

@@ -1,8 +1,8 @@
 diff --git a/toolkit/profile/nsToolkitProfileService.cpp b/toolkit/profile/nsToolkitProfileService.cpp
-index 3f3359a..5894a2c 100644
+index 3f3359a..059e600 100644
 --- a/toolkit/profile/nsToolkitProfileService.cpp
 +++ b/toolkit/profile/nsToolkitProfileService.cpp
-@@ -1568,6 +1568,443 @@ nsresult EnsureDirExists(nsIFile* aPath) {
+@@ -1568,6 +1568,363 @@ nsresult EnsureDirExists(nsIFile* aPath) {
    return aPath->Create(nsIFile::DIRECTORY_TYPE, 0700);
  }
  
@@ -291,64 +291,12 @@ index 3f3359a..5894a2c 100644
 +      continue;
 +    }
 +
-+    // Handle files written by the preferences pane:
-+    //   vantage-profile-migrate.ini: copy the old profile into the new folder
-+    //     on the next start, then record the old folder for later cleanup.
-+    //   vantage-profile-cleanup.ini: delete the old folder after the deadline.
++    // Handle the one-shot migration request written by the preferences pane.
++    // The old profile folder is intentionally kept; the user can delete it
++    // manually once the new profile works.
 +    nsCOMPtr<nsIFile> configDir;
 +    rv = file->GetParent(getter_AddRefs(configDir));
 +    if (NS_SUCCEEDED(rv) && configDir) {
-+      nsCOMPtr<nsIFile> cleanupFile;
-+      rv = configDir->Clone(getter_AddRefs(cleanupFile));
-+      if (NS_SUCCEEDED(rv) && cleanupFile &&
-+          NS_SUCCEEDED(cleanupFile->AppendNative(
-+              "vantage-profile-cleanup.ini"_ns))) {
-+        bool hasCleanup = false;
-+        cleanupFile->Exists(&hasCleanup);
-+        if (hasCleanup) {
-+          nsINIParser cleanupParser;
-+          if (NS_SUCCEEDED(cleanupParser.Init(cleanupFile))) {
-+            nsAutoCString cleanupPath;
-+            nsAutoCString deleteAfter;
-+            if (NS_SUCCEEDED(cleanupParser.GetString("Cleanup", "Path",
-+                                                     cleanupPath)) &&
-+                NS_SUCCEEDED(cleanupParser.GetString(
-+                    "Cleanup", "DeleteAfter", deleteAfter))) {
-+              cleanupPath.Trim(" \t\r\n");
-+              deleteAfter.Trim(" \t\r\n");
-+              int64_t deadline = strtoll(deleteAfter.get(), nullptr, 10);
-+              int64_t now = PR_Now() / PR_USEC_PER_SEC;
-+              if (deadline > 0 && now >= deadline) {
-+                nsCOMPtr<nsIFile> oldDir;
-+                if (IsAbsoluteProfilePath(cleanupPath)) {
-+                  rv = NewFileFromAbsolutePath(cleanupPath,
-+                                               getter_AddRefs(oldDir));
-+                } else {
-+                  rv = NS_NewLocalFileWithRelativeDescriptor(
-+                      configDir, cleanupPath, getter_AddRefs(oldDir));
-+                }
-+                if (NS_SUCCEEDED(rv) && oldDir) {
-+                  bool same = false;
-+                  oldDir->Equals(rootDir, &same);
-+                  if (same) {
-+                    cleanupFile->Remove(false);
-+                  } else {
-+                    rv = RemoveVantageProfileDir(oldDir);
-+                    if (NS_FAILED(rv)) {
-+                      printf_stderr(
-+                          "Vantage: could not delete old profile %s\n",
-+                          cleanupPath.get());
-+                    } else {
-+                      cleanupFile->Remove(false);
-+                    }
-+                  }
-+                }
-+              }
-+            }
-+          }
-+        }
-+      }
-+
 +      nsCOMPtr<nsIFile> migrateFile;
 +      rv = configDir->Clone(getter_AddRefs(migrateFile));
 +      if (NS_SUCCEEDED(rv) && migrateFile &&
@@ -359,13 +307,10 @@ index 3f3359a..5894a2c 100644
 +        if (hasMigrate) {
 +          nsINIParser migrateParser;
 +          nsAutoCString fromPath;
-+          nsAutoCString deleteAfter;
 +          if (NS_SUCCEEDED(migrateParser.Init(migrateFile)) &&
 +              NS_SUCCEEDED(migrateParser.GetString("Migrate", "From",
 +                                                   fromPath))) {
 +            fromPath.Trim(" \t\r\n");
-+            migrateParser.GetString("Migrate", "DeleteAfter", deleteAfter);
-+            deleteAfter.Trim(" \t\r\n");
 +
 +            nsCOMPtr<nsIFile> fromDir;
 +            if (IsAbsoluteProfilePath(fromPath)) {
@@ -383,36 +328,11 @@ index 3f3359a..5894a2c 100644
 +              rv = CopyVantageProfileDir(fromDir, rootDir);
 +              if (NS_SUCCEEDED(rv)) {
 +                printf_stderr("Vantage: migrated profile to %s\n", path.get());
-+                nsCOMPtr<nsIFile> newCleanup;
-+                if (NS_SUCCEEDED(configDir->Clone(getter_AddRefs(newCleanup))) &&
-+                    newCleanup &&
-+                    NS_SUCCEEDED(newCleanup->AppendNative(
-+                        "vantage-profile-cleanup.ini"_ns))) {
-+                  nsAutoCString data;
-+                  data.AppendLiteral("[Cleanup]\nPath=");
-+                  data.Append(fromPath);
-+                  data.AppendLiteral("\nDeleteAfter=");
-+                  if (!deleteAfter.IsEmpty()) {
-+                    data.Append(deleteAfter);
-+                  } else {
-+                    int64_t fallback =
-+                        PR_Now() / PR_USEC_PER_SEC + 7 * 24 * 60 * 60;
-+                    data.AppendInt(static_cast<int32_t>(fallback));
-+                  }
-+                  data.AppendLiteral("\n");
-+                  nsCOMPtr<nsIOutputStream> out;
-+                  if (NS_SUCCEEDED(NS_NewLocalFileOutputStream(
-+                          getter_AddRefs(out), newCleanup))) {
-+                    uint32_t written = 0;
-+                    out->Write(data.get(), data.Length(), &written);
-+                    out->Close();
-+                  }
-+                }
 +                migrateFile->Remove(false);
 +              } else {
 +                printf_stderr("Vantage: profile migration failed\n");
 +                // Never start with a half-copied profile.  Keep the marker
-+                // so the user can retry or choose "switch only" later.
++                // so the user can retry or choose \"switch only\" later.
 +                RemoveVantageProfileDir(rootDir);
 +                return NS_ERROR_NOT_AVAILABLE;
 +              }
@@ -446,7 +366,7 @@ index 3f3359a..5894a2c 100644
  /**
   * Selects or creates a profile to use based on the profiles database, any
   * environment variables and any command line arguments. Will not create
-@@ -1934,6 +2371,31 @@ nsresult nsToolkitProfileService::SelectStartupProfile(
+@@ -1934,6 +2291,31 @@ nsresult nsToolkitProfileService::SelectStartupProfile(
    }
  #endif
  

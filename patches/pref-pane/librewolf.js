@@ -993,7 +993,6 @@ var gLibrewolfPane = {
 
     const CONFIG_NAME = "vantage-profile.ini";
     const MIGRATE_NAME = "vantage-profile-migrate.ini";
-    const RETENTION_DAYS = 7;
 
     // Keep this order in sync with GetVantageConfiguredProfileDir() in
     // toolkit/profile/nsToolkitProfileService.cpp.
@@ -1231,11 +1230,9 @@ var gLibrewolfPane = {
         const from = getCurrentProfilePath();
         try {
           await writeConfig(pending.file, pending.value);
-          const deadline =
-            Math.floor(Date.now() / 1000) + RETENTION_DAYS * 24 * 60 * 60;
           await IOUtils.writeUTF8(
             getSibling(pending.file, MIGRATE_NAME).path,
-            `[Migrate]\nFrom=${from}\nDeleteAfter=${deadline}\n`
+            `[Migrate]\nFrom=${from}\n`
           );
         } catch (e) {
           setStatus("vantage-profile-location-failed", {
@@ -1294,6 +1291,30 @@ var gLibrewolfPane = {
     }
 
     resetBtn.addEventListener("command", async () => {
+      const win = this._getPaneWindow();
+      const title = await this._l10n("vantage-profile-reset-confirm-title");
+      const text = await this._l10n("vantage-profile-reset-confirm");
+      const ok = await this._l10n("vantage-profile-reset-confirm-action");
+      const cancel = await this._l10n("vantage-profile-migration-cancel");
+      const buttonFlags =
+        Ci.nsIPromptService.BUTTON_TITLE_IS_STRING *
+          Ci.nsIPromptService.BUTTON_POS_0 +
+        Ci.nsIPromptService.BUTTON_TITLE_CANCEL *
+          Ci.nsIPromptService.BUTTON_POS_1;
+      const rv = Services.prompt.confirmEx(
+        win,
+        title,
+        text,
+        buttonFlags,
+        ok,
+        null,
+        null,
+        null,
+        {}
+      );
+      if (rv !== 0) {
+        return;
+      }
       const file = getConfigFile();
       try {
         await IOUtils.remove(file.path, { ignoreAbsent: true });
