@@ -305,4 +305,5 @@ vantage-sync-server-saved-signed-in = 已保存。请先退出当前账号再重
 vantage-sync-server-reset-done = 已切换回 Mozilla 官方服务器。请重启浏览器并重新登录。
 vantage-sync-server-locked = 此设置由管理员锁定，无法修改。
 vantage-sync-server-signed-in = 当前已登录。切换服务器前请先退出登录，否则新服务器不会生效。
+vantage-sync-server-sync-disabled = Firefox 同步当前已关闭。请先勾选上方的「启用 Firefox 同步」并重启浏览器，否则自定义服务器不会生效。
 vantage-sync-server-note = 服务器根地址需提供 /.well-known/fxa-client-configuration，例如 https://sync.example.com。只填写你信任的服务器：登录信息会发送到该服务器。切换前请先退出登录。

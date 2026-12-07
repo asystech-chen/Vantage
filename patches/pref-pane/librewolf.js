@@ -973,6 +973,9 @@ var gLibrewolfPane = {
     const saveBtn = document.getElementById("vantage-sync-server-save");
     const statusEl = document.getElementById("vantage-sync-server-status");
     const signedInEl = document.getElementById("vantage-sync-server-signed-in");
+    const syncDisabledEl = document.getElementById(
+      "vantage-sync-server-sync-disabled"
+    );
     if (!mode || !official || !custom || !controls || !input || !statusEl) {
       return;
     }
@@ -1017,6 +1020,14 @@ var gLibrewolfPane = {
       }
     };
 
+    const isSyncEnabled = () => {
+      try {
+        return Services.prefs.getBoolPref("identity.fxaccounts.enabled", true);
+      } catch (e) {
+        return true;
+      }
+    };
+
     const setStatus = async (id, args) => {
       statusEl.hidden = false;
       statusEl.textContent = await this._l10n(id, args);
@@ -1054,10 +1065,15 @@ var gLibrewolfPane = {
       }
 
       const locked = isLocked();
+      const syncEnabled = isSyncEnabled();
+      const disabled = locked || !syncEnabled;
       for (const el of [official, custom, input, testBtn, saveBtn]) {
         if (el) {
-          el.disabled = locked;
+          el.disabled = disabled;
         }
+      }
+      if (syncDisabledEl) {
+        syncDisabledEl.hidden = syncEnabled;
       }
       if (locked) {
         setStatus("vantage-sync-server-locked");
@@ -1285,6 +1301,7 @@ var gLibrewolfPane = {
     // about:config 或外部修改后同步界面。
     try {
       Preferences.get(PREF).on("change", syncUi);
+      Preferences.get("identity.fxaccounts.enabled").on("change", syncUi);
     } catch (e) {}
 
     syncUi();

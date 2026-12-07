@@ -328,4 +328,5 @@ vantage-sync-server-saved-signed-in = Saved. Sign out of the current account fir
 vantage-sync-server-reset-done = Switched back to Mozilla’s default servers. Restart the browser and sign in again.
 vantage-sync-server-locked = This setting is managed by an administrator and cannot be changed.
 vantage-sync-server-signed-in = You are currently signed in. Sign out before switching servers, or the new server will not be used.
+vantage-sync-server-sync-disabled = Firefox Sync is turned off. Enable “Firefox Sync” above and restart the browser first; otherwise the custom server will not be used.
 vantage-sync-server-note = The server root must serve /.well-known/fxa-client-configuration, for example https://sync.example.com. Only use a server you trust: your sign-in data will be sent to it. Sign out before switching.
