@@ -987,6 +987,21 @@ var gLibrewolfPane = {
     const nonEmptyEl = document.getElementById(
       "vantage-profile-migration-nonempty"
     );
+    const confirmPrompt = document.getElementById(
+      "vantage-profile-confirm-prompt"
+    );
+    const confirmTitle = document.getElementById(
+      "vantage-profile-confirm-title"
+    );
+    const confirmMessage = document.getElementById(
+      "vantage-profile-confirm-message"
+    );
+    const confirmActionBtn = document.getElementById(
+      "vantage-profile-confirm-action"
+    );
+    const confirmCancelBtn = document.getElementById(
+      "vantage-profile-confirm-cancel"
+    );
     if (!currentEl || !input || !saveBtn || !resetBtn || !statusEl) {
       return;
     }
@@ -1095,6 +1110,33 @@ var gLibrewolfPane = {
         prompt.hidden = true;
       }
       pending = null;
+    };
+
+    let confirmCallback = null;
+
+    const hideConfirm = () => {
+      if (confirmPrompt) {
+        confirmPrompt.hidden = true;
+      }
+      confirmCallback = null;
+    };
+
+    const showConfirm = ({ titleId, messageId, actionId, danger, onConfirm }) => {
+      if (
+        !confirmPrompt ||
+        !confirmTitle ||
+        !confirmMessage ||
+        !confirmActionBtn
+      ) {
+        return;
+      }
+      document.l10n.setAttributes(confirmTitle, titleId);
+      document.l10n.setAttributes(confirmMessage, messageId);
+      document.l10n.setAttributes(confirmActionBtn, actionId);
+      confirmActionBtn.classList.toggle("vantage-danger-button", !!danger);
+      confirmCallback = onConfirm;
+      confirmPrompt.hidden = false;
+      confirmActionBtn.focus();
     };
 
     const writeConfig = async (file, value) => {
@@ -1266,88 +1308,72 @@ var gLibrewolfPane = {
         if (!pending) {
           return;
         }
-        const win = this._getPaneWindow();
-        const title = await this._l10n("vantage-profile-migration-title");
-        const text = await this._l10n(
-          pending.nonEmpty
+        const choice = pending;
+        pending = null;
+        if (prompt) {
+          prompt.hidden = true;
+        }
+        showConfirm({
+          titleId: "vantage-profile-migration-title",
+          messageId: choice.nonEmpty
             ? "vantage-profile-switch-warning-nonempty"
-            : "vantage-profile-switch-warning"
-        );
-        const ok = await this._l10n("vantage-profile-switch-confirm");
-        const cancel = await this._l10n("vantage-profile-migration-cancel");
-        const buttonFlags =
-          Ci.nsIPromptService.BUTTON_TITLE_IS_STRING *
-            Ci.nsIPromptService.BUTTON_POS_0 +
-          Ci.nsIPromptService.BUTTON_TITLE_CANCEL *
-            Ci.nsIPromptService.BUTTON_POS_1;
-        const rv = Services.prompt.confirmEx(
-          win,
-          title,
-          text,
-          buttonFlags,
-          ok,
-          null,
-          null,
-          null,
-          {}
-        );
-        if (rv !== 0) {
-          return;
-        }
-        try {
-          await writeConfig(pending.file, pending.value);
-          await IOUtils.remove(getSibling(pending.file, MIGRATE_NAME).path, {
-            ignoreAbsent: true,
-          });
-        } catch (e) {
-          setStatus("vantage-profile-location-failed", {
-            error: String(e),
-          });
-          return;
-        }
-        hidePrompt();
-        restart();
+            : "vantage-profile-switch-warning",
+          actionId: "vantage-profile-switch-confirm",
+          danger: true,
+          onConfirm: async () => {
+            try {
+              await writeConfig(choice.file, choice.value);
+              await IOUtils.remove(
+                getSibling(choice.file, MIGRATE_NAME).path,
+                { ignoreAbsent: true }
+              );
+            } catch (e) {
+              setStatus("vantage-profile-location-failed", {
+                error: String(e),
+              });
+              return;
+            }
+            restart();
+          },
+        });
       });
 
       cancelBtn.addEventListener("command", hidePrompt);
     }
 
-    resetBtn.addEventListener("command", async () => {
-      const win = this._getPaneWindow();
-      const title = await this._l10n("vantage-profile-reset-confirm-title");
-      const text = await this._l10n("vantage-profile-reset-confirm");
-      const ok = await this._l10n("vantage-profile-reset-confirm-action");
-      const cancel = await this._l10n("vantage-profile-migration-cancel");
-      const buttonFlags =
-        Ci.nsIPromptService.BUTTON_TITLE_IS_STRING *
-          Ci.nsIPromptService.BUTTON_POS_0 +
-        Ci.nsIPromptService.BUTTON_TITLE_CANCEL *
-          Ci.nsIPromptService.BUTTON_POS_1;
-      const rv = Services.prompt.confirmEx(
-        win,
-        title,
-        text,
-        buttonFlags,
-        ok,
-        null,
-        null,
-        null,
-        {}
-      );
-      if (rv !== 0) {
-        return;
-      }
-      const file = getConfigFile();
-      try {
-        await IOUtils.remove(file.path, { ignoreAbsent: true });
-        await IOUtils.remove(getSibling(file, MIGRATE_NAME).path, {
-          ignoreAbsent: true,
-        });
-        setStatus("vantage-profile-location-reset-done");
-        await refresh();
-      } catch (e) {
-        setStatus("vantage-profile-location-failed", { error: String(e) });
-      }
+    if (confirmPrompt && confirmCancelBtn && confirmActionBtn) {
+      confirmCancelBtn.addEventListener("command", hideConfirm);
+      confirmActionBtn.addEventListener("command", async () => {
+        const callback = confirmCallback;
+        hideConfirm();
+        if (callback) {
+          await callback();
+        }
+      });
+    }
+
+    resetBtn.addEventListener("command", () => {
+      showConfirm({
+        titleId: "vantage-profile-reset-confirm-title",
+        messageId: "vantage-profile-reset-confirm",
+        actionId: "vantage-profile-reset-confirm-action",
+        danger: false,
+        onConfirm: async () => {
+          const file = getConfigFile();
+          try {
+            await IOUtils.remove(file.path, { ignoreAbsent: true });
+            await IOUtils.remove(getSibling(file, MIGRATE_NAME).path, {
+              ignoreAbsent: true,
+            });
+            setStatus("vantage-profile-location-reset-done");
+            await refresh();
+          } catch (e) {
+            setStatus("vantage-profile-location-failed", {
+              error: String(e),
+            });
+          }
+        },
+      });
     });
   },
 

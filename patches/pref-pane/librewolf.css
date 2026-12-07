@@ -107,7 +107,8 @@
 }
 
 /* 配置文件位置迁移弹窗 */
-#vantage-profile-migration-prompt {
+#vantage-profile-migration-prompt,
+#vantage-profile-confirm-prompt {
 	position: fixed;
 	inset: 0;
 	z-index: 1000;
@@ -117,7 +118,8 @@
 	background: rgba(0, 0, 0, 0.35);
 }
 
-#vantage-profile-migration-prompt[hidden] {
+#vantage-profile-migration-prompt[hidden],
+#vantage-profile-confirm-prompt[hidden] {
 	display: none !important;
 }
 
@@ -143,12 +145,12 @@
 	margin: 0;
 }
 
-#vantage-profile-migration-switch {
+.vantage-danger-button {
 	background-color: #8b0000 !important;
 	color: #fff !important;
 	border-color: #6d0000 !important;
 }
 
-#vantage-profile-migration-switch:hover {
+.vantage-danger-button:hover {
 	background-color: #a00000 !important;
 }
