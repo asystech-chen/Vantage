@@ -275,10 +275,14 @@
     </vbox>
 
     <label id="vantage-sync-server-status" hidden="true" />
-    <label id="vantage-sync-server-signed-in"
-           data-l10n-id="vantage-sync-server-signed-in"
-           class="librewolf-warning"
-           hidden="true" />
+    <hbox id="vantage-sync-server-signed-in"
+          class="vantage-sync-server-notice"
+          align="start"
+          hidden="true">
+      <image class="vantage-sync-server-notice-icon"
+             src="chrome://global/skin/icons/warning.svg" />
+      <label data-l10n-id="vantage-sync-server-signed-in" flex="1" />
+    </hbox>
     <label id="vantage-sync-server-sync-disabled"
            data-l10n-id="vantage-sync-server-sync-disabled"
            class="librewolf-warning"
