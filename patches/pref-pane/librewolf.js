@@ -972,11 +972,28 @@ var gLibrewolfPane = {
     const saveBtn = document.getElementById("vantage-profile-location-save");
     const resetBtn = document.getElementById("vantage-profile-location-reset");
     const statusEl = document.getElementById("vantage-profile-location-status");
+    const prompt = document.getElementById(
+      "vantage-profile-migration-prompt"
+    );
+    const migrateBtn = document.getElementById(
+      "vantage-profile-migration-migrate"
+    );
+    const switchBtn = document.getElementById(
+      "vantage-profile-migration-switch"
+    );
+    const cancelBtn = document.getElementById(
+      "vantage-profile-migration-cancel"
+    );
+    const nonEmptyEl = document.getElementById(
+      "vantage-profile-migration-nonempty"
+    );
     if (!currentEl || !input || !saveBtn || !resetBtn || !statusEl) {
       return;
     }
 
     const CONFIG_NAME = "vantage-profile.ini";
+    const MIGRATE_NAME = "vantage-profile-migrate.ini";
+    const RETENTION_DAYS = 7;
 
     // Keep this order in sync with GetVantageConfiguredProfileDir() in
     // toolkit/profile/nsToolkitProfileService.cpp.
@@ -1018,6 +1035,20 @@ var gLibrewolfPane = {
       return uappFile;
     };
 
+    const getSibling = (file, name) => {
+      const sibling = file.parent.clone();
+      sibling.append(name);
+      return sibling;
+    };
+
+    const getCurrentProfilePath = () => {
+      try {
+        return Services.dirsvc.get("ProfD", Ci.nsIFile).path;
+      } catch (e) {
+        return "";
+      }
+    };
+
     const readPath = async file => {
       try {
         if (!(await IOUtils.exists(file.path))) {
@@ -1051,15 +1082,94 @@ var gLibrewolfPane = {
     const refresh = async () => {
       const file = getConfigFile();
       input.value = await readPath(file);
-      let current = "";
-      try {
-        current = Services.dirsvc.get("ProfD", Ci.nsIFile).path;
-      } catch (e) {}
       document.l10n.setAttributes(
         currentEl,
         "vantage-profile-location-current",
-        { path: current }
+        { path: getCurrentProfilePath() }
       );
+    };
+
+    let pending = null;
+
+    const hidePrompt = () => {
+      if (prompt) {
+        prompt.hidden = true;
+      }
+      pending = null;
+    };
+
+    const writeConfig = async (file, value) => {
+      await IOUtils.writeUTF8(file.path, `[Profile]\nPath=${value}\n`);
+    };
+
+    const restart = () => {
+      Services.startup.quit(
+        Ci.nsIAppStartup.eAttemptQuit | Ci.nsIAppStartup.eRestart
+      );
+    };
+
+    const requestSave = async rawValue => {
+      const value = (rawValue || "").trim();
+      const file = getConfigFile();
+      try {
+        if (!value) {
+          await IOUtils.remove(file.path, { ignoreAbsent: true });
+          await IOUtils.remove(getSibling(file, MIGRATE_NAME).path, {
+            ignoreAbsent: true,
+          });
+          setStatus("vantage-profile-location-reset-done");
+          await refresh();
+          return;
+        }
+
+        if (value === getCurrentProfilePath()) {
+          await writeConfig(file, value);
+          setStatus("vantage-profile-location-saved");
+          await refresh();
+          return;
+        }
+
+        const target = Cc["@mozilla.org/file/local;1"].createInstance(
+          Ci.nsIFile
+        );
+        try {
+          target.initWithPath(value);
+        } catch (e) {
+          setStatus("vantage-profile-location-failed", {
+            error: String(e),
+          });
+          return;
+        }
+        if (target.exists() && !target.isDirectory()) {
+          setStatus("vantage-profile-location-failed", { error: value });
+          return;
+        }
+
+        let nonEmpty = false;
+        if (target.exists()) {
+          try {
+            nonEmpty = (await IOUtils.getChildren(value)).length > 0;
+          } catch (e) {
+            nonEmpty = true;
+          }
+        }
+
+        if (!prompt || !migrateBtn || !switchBtn || !cancelBtn || !nonEmptyEl) {
+          // 弹窗缺失时退化为直接保存，避免功能不可用。
+          await writeConfig(file, value);
+          setStatus("vantage-profile-location-saved");
+          await refresh();
+          return;
+        }
+
+        pending = { file, value, nonEmpty };
+        nonEmptyEl.hidden = !nonEmpty;
+        migrateBtn.disabled = nonEmpty;
+        prompt.hidden = false;
+        migrateBtn.focus();
+      } catch (e) {
+        setStatus("vantage-profile-location-failed", { error: String(e) });
+      }
     };
 
     await refresh();
@@ -1099,41 +1209,97 @@ var gLibrewolfPane = {
         const rv = await new Promise(resolve => fp.open(resolve));
         if (rv === Ci.nsIFilePicker.returnOK && fp.file) {
           input.value = fp.file.path;
-          // 选择目录后直接保存，避免用户以为选中就生效而漏点「保存」。
-          await savePath(fp.file.path);
+          await requestSave(fp.file.path);
         }
       });
     }
 
-    const savePath = async value => {
-      const file = getConfigFile();
-      try {
-        if (!value) {
-          await IOUtils.remove(file.path, { ignoreAbsent: true });
-          setStatus("vantage-profile-location-reset-done");
-        } else {
-          await IOUtils.writeUTF8(file.path, `[Profile]\nPath=${value}\n`);
-          setStatus("vantage-profile-location-saved");
-        }
-        await refresh();
-      } catch (e) {
-        setStatus("vantage-profile-location-failed", { error: String(e) });
-      }
-    };
-
-    saveBtn.addEventListener("command", () => savePath(input.value.trim()));
-    input.addEventListener("change", () => savePath(input.value.trim()));
+    saveBtn.addEventListener("command", () => requestSave(input.value));
+    input.addEventListener("change", () => requestSave(input.value));
     input.addEventListener("keydown", event => {
       if (event.key === "Enter") {
         event.preventDefault();
-        savePath(input.value.trim());
+        requestSave(input.value);
       }
     });
+
+    if (prompt && migrateBtn && switchBtn && cancelBtn) {
+      migrateBtn.addEventListener("command", async () => {
+        if (!pending || pending.nonEmpty) {
+          return;
+        }
+        const from = getCurrentProfilePath();
+        try {
+          await writeConfig(pending.file, pending.value);
+          const deadline =
+            Math.floor(Date.now() / 1000) + RETENTION_DAYS * 24 * 60 * 60;
+          await IOUtils.writeUTF8(
+            getSibling(pending.file, MIGRATE_NAME).path,
+            `[Migrate]\nFrom=${from}\nDeleteAfter=${deadline}\n`
+          );
+        } catch (e) {
+          setStatus("vantage-profile-location-failed", {
+            error: String(e),
+          });
+          return;
+        }
+        hidePrompt();
+        restart();
+      });
+
+      switchBtn.addEventListener("command", async () => {
+        if (!pending) {
+          return;
+        }
+        const win = this._getPaneWindow();
+        const title = await this._l10n("vantage-profile-migration-title");
+        const text = await this._l10n("vantage-profile-switch-warning");
+        const ok = await this._l10n("vantage-profile-switch-confirm");
+        const cancel = await this._l10n("vantage-profile-migration-cancel");
+        const buttonFlags =
+          Ci.nsIPromptService.BUTTON_TITLE_IS_STRING *
+            Ci.nsIPromptService.BUTTON_POS_0 +
+          Ci.nsIPromptService.BUTTON_TITLE_CANCEL *
+            Ci.nsIPromptService.BUTTON_POS_1;
+        const rv = Services.prompt.confirmEx(
+          win,
+          title,
+          text,
+          buttonFlags,
+          ok,
+          null,
+          null,
+          null,
+          {}
+        );
+        if (rv !== 0) {
+          return;
+        }
+        try {
+          await writeConfig(pending.file, pending.value);
+          await IOUtils.remove(getSibling(pending.file, MIGRATE_NAME).path, {
+            ignoreAbsent: true,
+          });
+        } catch (e) {
+          setStatus("vantage-profile-location-failed", {
+            error: String(e),
+          });
+          return;
+        }
+        hidePrompt();
+        restart();
+      });
+
+      cancelBtn.addEventListener("command", hidePrompt);
+    }
 
     resetBtn.addEventListener("command", async () => {
       const file = getConfigFile();
       try {
         await IOUtils.remove(file.path, { ignoreAbsent: true });
+        await IOUtils.remove(getSibling(file, MIGRATE_NAME).path, {
+          ignoreAbsent: true,
+        });
         setStatus("vantage-profile-location-reset-done");
         await refresh();
       } catch (e) {

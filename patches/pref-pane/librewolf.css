@@ -105,3 +105,42 @@
 	-moz-context-properties: fill;
 	fill: var(--icon-color-warning, #d97706);
 }
+
+/* 配置文件位置迁移弹窗 */
+#vantage-profile-migration-prompt {
+	position: fixed;
+	inset: 0;
+	z-index: 1000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(0, 0, 0, 0.35);
+}
+
+#vantage-profile-migration-prompt[hidden] {
+	display: none !important;
+}
+
+.vantage-migration-box {
+	width: min(560px, 90vw);
+	padding: 20px 22px;
+	border-radius: 10px;
+	background: var(--in-content-box-background, #fff);
+	border: 1px solid var(--in-content-border-color, rgba(0, 0, 0, 0.2));
+	box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+.vantage-migration-buttons {
+	margin-top: 14px;
+	gap: 8px;
+}
+
+#vantage-profile-migration-switch {
+	background-color: #8b0000 !important;
+	color: #fff !important;
+	border-color: #6d0000 !important;
+}
+
+#vantage-profile-migration-switch:hover {
+	background-color: #a00000 !important;
+}

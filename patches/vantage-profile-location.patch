@@ -1,8 +1,8 @@
 diff --git a/toolkit/profile/nsToolkitProfileService.cpp b/toolkit/profile/nsToolkitProfileService.cpp
-index 3f3359a..2385264 100644
+index 3f3359a..a57941f 100644
 --- a/toolkit/profile/nsToolkitProfileService.cpp
 +++ b/toolkit/profile/nsToolkitProfileService.cpp
-@@ -1568,6 +1568,155 @@ nsresult EnsureDirExists(nsIFile* aPath) {
+@@ -1568,6 +1568,442 @@ nsresult EnsureDirExists(nsIFile* aPath) {
    return aPath->Create(nsIFile::DIRECTORY_TYPE, 0700);
  }
  
@@ -48,6 +48,158 @@ index 3f3359a..2385264 100644
 +  }
 +
 +  aCandidates.AppendElement(file);
++}
++
++
++// Recursively copy a profile directory.  Symlinks are skipped so a profile
++// config can never pull data from outside the selected folder.
++static nsresult CopyVantageProfileDir(nsIFile* aSrc, nsIFile* aDst) {
++  bool exists = false;
++  nsresult rv = aDst->Exists(&exists);
++  if (NS_FAILED(rv)) {
++    return rv;
++  }
++  if (!exists) {
++    rv = aDst->Create(nsIFile::DIRECTORY_TYPE, 0700);
++    if (NS_FAILED(rv)) {
++      return rv;
++    }
++  }
++
++  nsCOMPtr<nsIDirectoryEnumerator> entries;
++  rv = aSrc->GetDirectoryEntries(getter_AddRefs(entries));
++  if (NS_FAILED(rv) || !entries) {
++    return NS_ERROR_FAILURE;
++  }
++
++  bool more = false;
++  while (NS_SUCCEEDED(entries->HasMoreElements(&more)) && more) {
++    nsCOMPtr<nsISupports> item;
++    entries->GetNext(getter_AddRefs(item));
++    nsCOMPtr<nsIFile> entry = do_QueryInterface(item);
++    if (!entry) {
++      continue;
++    }
++
++    if (nsProfileLock::IsMaybeLockFile(entry)) {
++      continue;
++    }
++
++    bool isLink = false;
++    rv = entry->IsSymlink(&isLink);
++    if (NS_FAILED(rv)) {
++      return rv;
++    }
++    if (isLink) {
++      continue;
++    }
++
++    bool isDir = false;
++    rv = entry->IsDirectory(&isDir);
++    if (NS_FAILED(rv)) {
++      return rv;
++    }
++
++    nsAutoString leafName;
++    rv = entry->GetLeafName(leafName);
++    if (NS_FAILED(rv)) {
++      return rv;
++    }
++
++    nsCOMPtr<nsIFile> dest;
++    rv = aDst->Clone(getter_AddRefs(dest));
++    if (NS_FAILED(rv) || !dest) {
++      return NS_ERROR_FAILURE;
++    }
++    rv = dest->Append(leafName);
++    if (NS_FAILED(rv)) {
++      return rv;
++    }
++
++    if (isDir) {
++      rv = CopyVantageProfileDir(entry, dest);
++    } else {
++      rv = entry->CopyTo(aDst, leafName);
++    }
++    if (NS_FAILED(rv)) {
++      return rv;
++    }
++  }
++
++  return NS_OK;
++}
++
++// Recursively delete a directory.  Used only for old profile directories that
++// were recorded by a successful migration, never for the active profile.
++static nsresult RemoveVantageProfileDir(nsIFile* aDir) {
++  bool exists = false;
++  nsresult rv = aDir->Exists(&exists);
++  if (NS_FAILED(rv) || !exists) {
++    return NS_OK;
++  }
++
++  bool isLink = false;
++  rv = aDir->IsSymlink(&isLink);
++  if (NS_FAILED(rv)) {
++    return rv;
++  }
++  if (isLink) {
++    return aDir->Remove(false);
++  }
++
++  bool isDir = false;
++  rv = aDir->IsDirectory(&isDir);
++  if (NS_FAILED(rv)) {
++    return rv;
++  }
++  if (!isDir) {
++    return aDir->Remove(false);
++  }
++
++  nsCOMPtr<nsIDirectoryEnumerator> entries;
++  rv = aDir->GetDirectoryEntries(getter_AddRefs(entries));
++  if (NS_FAILED(rv) || !entries) {
++    return NS_ERROR_FAILURE;
++  }
++
++  bool more = false;
++  while (NS_SUCCEEDED(entries->HasMoreElements(&more)) && more) {
++    nsCOMPtr<nsISupports> item;
++    entries->GetNext(getter_AddRefs(item));
++    nsCOMPtr<nsIFile> entry = do_QueryInterface(item);
++    if (!entry) {
++      continue;
++    }
++    rv = RemoveVantageProfileDir(entry);
++    if (NS_FAILED(rv)) {
++      return rv;
++    }
++  }
++
++  return aDir->Remove(false);
++}
++
++static nsresult VantageProfileDirIsEmpty(nsIFile* aDir, bool* aEmpty) {
++  *aEmpty = true;
++  bool exists = false;
++  nsresult rv = aDir->Exists(&exists);
++  if (NS_FAILED(rv) || !exists) {
++    return NS_OK;
++  }
++
++  nsCOMPtr<nsIDirectoryEnumerator> entries;
++  rv = aDir->GetDirectoryEntries(getter_AddRefs(entries));
++  if (NS_FAILED(rv) || !entries) {
++    return NS_ERROR_FAILURE;
++  }
++
++  bool more = false;
++  rv = entries->HasMoreElements(&more);
++  if (NS_FAILED(rv)) {
++    return rv;
++  }
++  *aEmpty = !more;
++  return NS_OK;
 +}
 +
 +nsresult nsToolkitProfileService::GetVantageConfiguredProfileDir(
@@ -139,6 +291,141 @@ index 3f3359a..2385264 100644
 +      continue;
 +    }
 +
++    // Handle files written by the preferences pane:
++    //   vantage-profile-migrate.ini: copy the old profile into the new folder
++    //     on the next start, then record the old folder for later cleanup.
++    //   vantage-profile-cleanup.ini: delete the old folder after the deadline.
++    nsCOMPtr<nsIFile> configDir;
++    rv = file->GetParent(getter_AddRefs(configDir));
++    if (NS_SUCCEEDED(rv) && configDir) {
++      nsCOMPtr<nsIFile> cleanupFile;
++      rv = configDir->Clone(getter_AddRefs(cleanupFile));
++      if (NS_SUCCEEDED(rv) && cleanupFile &&
++          NS_SUCCEEDED(cleanupFile->AppendNative(
++              "vantage-profile-cleanup.ini"_ns))) {
++        bool hasCleanup = false;
++        cleanupFile->Exists(&hasCleanup);
++        if (hasCleanup) {
++          nsINIParser cleanupParser;
++          if (NS_SUCCEEDED(cleanupParser.Init(cleanupFile))) {
++            nsAutoCString cleanupPath;
++            nsAutoCString deleteAfter;
++            if (NS_SUCCEEDED(cleanupParser.GetString("Cleanup", "Path",
++                                                     cleanupPath)) &&
++                NS_SUCCEEDED(cleanupParser.GetString(
++                    "Cleanup", "DeleteAfter", deleteAfter))) {
++              cleanupPath.Trim(" \t\r\n");
++              deleteAfter.Trim(" \t\r\n");
++              int64_t deadline = strtoll(deleteAfter.get(), nullptr, 10);
++              int64_t now = PR_Now() / PR_USEC_PER_SEC;
++              if (deadline > 0 && now >= deadline) {
++                nsCOMPtr<nsIFile> oldDir;
++                if (IsAbsoluteProfilePath(cleanupPath)) {
++                  rv = NewFileFromAbsolutePath(cleanupPath,
++                                               getter_AddRefs(oldDir));
++                } else {
++                  rv = NS_NewLocalFileWithRelativeDescriptor(
++                      configDir, cleanupPath, getter_AddRefs(oldDir));
++                }
++                if (NS_SUCCEEDED(rv) && oldDir) {
++                  bool same = false;
++                  oldDir->Equals(rootDir, &same);
++                  if (same) {
++                    cleanupFile->Remove(false);
++                  } else {
++                    rv = RemoveVantageProfileDir(oldDir);
++                    if (NS_FAILED(rv)) {
++                      printf_stderr(
++                          "Vantage: could not delete old profile %s\n",
++                          cleanupPath.get());
++                    } else {
++                      cleanupFile->Remove(false);
++                    }
++                  }
++                }
++              }
++            }
++          }
++        }
++      }
++
++      nsCOMPtr<nsIFile> migrateFile;
++      rv = configDir->Clone(getter_AddRefs(migrateFile));
++      if (NS_SUCCEEDED(rv) && migrateFile &&
++          NS_SUCCEEDED(migrateFile->AppendNative(
++              "vantage-profile-migrate.ini"_ns))) {
++        bool hasMigrate = false;
++        migrateFile->Exists(&hasMigrate);
++        if (hasMigrate) {
++          nsINIParser migrateParser;
++          nsAutoCString fromPath;
++          nsAutoCString deleteAfter;
++          if (NS_SUCCEEDED(migrateParser.Init(migrateFile)) &&
++              NS_SUCCEEDED(migrateParser.GetString("Migrate", "From",
++                                                   fromPath))) {
++            fromPath.Trim(" \t\r\n");
++            migrateParser.GetString("Migrate", "DeleteAfter", deleteAfter);
++            deleteAfter.Trim(" \t\r\n");
++
++            nsCOMPtr<nsIFile> fromDir;
++            if (IsAbsoluteProfilePath(fromPath)) {
++              rv = NewFileFromAbsolutePath(fromPath,
++                                           getter_AddRefs(fromDir));
++            } else {
++              rv = NS_NewLocalFileWithRelativeDescriptor(
++                  configDir, fromPath, getter_AddRefs(fromDir));
++            }
++
++            bool targetEmpty = false;
++            if (NS_SUCCEEDED(rv) && fromDir &&
++                NS_SUCCEEDED(VantageProfileDirIsEmpty(rootDir, &targetEmpty)) &&
++                targetEmpty) {
++              rv = CopyVantageProfileDir(fromDir, rootDir);
++              if (NS_SUCCEEDED(rv)) {
++                printf_stderr("Vantage: migrated profile to %s\n", path.get());
++                nsCOMPtr<nsIFile> newCleanup;
++                if (NS_SUCCEEDED(configDir->Clone(getter_AddRefs(newCleanup))) &&
++                    newCleanup &&
++                    NS_SUCCEEDED(newCleanup->AppendNative(
++                        "vantage-profile-cleanup.ini"_ns))) {
++                  nsAutoCString data;
++                  data.AppendLiteral("[Cleanup]\nPath=");
++                  data.Append(fromPath);
++                  data.AppendLiteral("\nDeleteAfter=");
++                  if (!deleteAfter.IsEmpty()) {
++                    data.Append(deleteAfter);
++                  } else {
++                    int64_t fallback =
++                        PR_Now() / PR_USEC_PER_SEC + 7 * 24 * 60 * 60;
++                    data.AppendInt(static_cast<int32_t>(fallback));
++                  }
++                  data.AppendLiteral("\n");
++                  nsCOMPtr<nsIOutputStream> out;
++                  if (NS_SUCCEEDED(NS_NewLocalFileOutputStream(
++                          getter_AddRefs(out), newCleanup))) {
++                    out->Write(data.get(), data.Length());
++                    out->Close();
++                  }
++                }
++                migrateFile->Remove(false);
++              } else {
++                printf_stderr("Vantage: profile migration failed\n");
++                // Never start with a half-copied profile.  Keep the marker
++                // so the user can retry or choose "switch only" later.
++                RemoveVantageProfileDir(rootDir);
++                return NS_ERROR_NOT_AVAILABLE;
++              }
++            } else {
++              printf_stderr(
++                  "Vantage: profile migration skipped (target not empty)\n");
++              migrateFile->Remove(false);
++              return NS_ERROR_NOT_AVAILABLE;
++            }
++          }
++        }
++      }
++    }
++
 +    rv = EnsureDirExists(rootDir);
 +    if (NS_FAILED(rv)) {
 +      nsAutoCString nativePath;
@@ -158,7 +445,7 @@ index 3f3359a..2385264 100644
  /**
   * Selects or creates a profile to use based on the profiles database, any
   * environment variables and any command line arguments. Will not create
-@@ -1934,6 +2083,31 @@ nsresult nsToolkitProfileService::SelectStartupProfile(
+@@ -1934,6 +2370,31 @@ nsresult nsToolkitProfileService::SelectStartupProfile(
    }
  #endif
  

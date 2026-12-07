@@ -320,4 +320,14 @@ vantage-profile-location-saved = 已儲存。重新啟動 Vantage 後使用新�
 vantage-profile-location-reset-done = 已恢復預設。重新啟動 Vantage 後回到預設位置。
 vantage-profile-location-failed = 儲存失敗：{ $error }
 vantage-profile-location-note = 此設定不屬於同步。移動設定檔前請先關閉 Vantage；不要讓兩個安裝指向同一個資料夾。
+
+vantage-profile-migration-title = 遷移設定檔
+vantage-profile-migration-message = 要將目前設定複製到新資料夾嗎？複製會在下次啟動時進行。
+vantage-profile-migration-retention = 舊資料夾會暫時保留，並在 7 天後自動刪除。確認新設定正常前請不要刪除舊資料夾。
+vantage-profile-migration-nonempty = 目標資料夾不是空的，無法自動遷移。你仍然可以僅切換資料夾。
+vantage-profile-migration-migrate = 遷移並重新啟動
+vantage-profile-migration-switch = 僅切換資料夾，不複製
+vantage-profile-migration-cancel = 取消
+vantage-profile-switch-warning = 目前設定不會複製到新資料夾。繼續後會切換到新資料夾並重新啟動 Vantage；若新資料夾是空的，會使用全新設定。舊資料夾會保留。
+vantage-profile-switch-confirm = 仍然切換並重新啟動
 vantage-profile-location-warning = 更換資料夾不會複製目前設定檔。若要保留資料，請先關閉 Vantage 並移動原資料夾。

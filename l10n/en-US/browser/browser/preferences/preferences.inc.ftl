@@ -342,4 +342,14 @@ vantage-profile-location-saved = Saved. Restart Vantage to use the new location.
 vantage-profile-location-reset-done = Reset. Restart Vantage to return to the default location.
 vantage-profile-location-failed = Could not save the setting: { $error }
 vantage-profile-location-note = This setting is not part of Sync. Close Vantage before moving the profile folder; do not point two installations at the same folder.
+
+vantage-profile-migration-title = Migrate profile
+vantage-profile-migration-message = Copy the current profile to the new folder? The copy runs on the next start.
+vantage-profile-migration-retention = The old folder is kept temporarily and deleted automatically after 7 days. Do not delete it until the new profile works.
+vantage-profile-migration-nonempty = The target folder is not empty, so automatic migration is unavailable. You can still switch without copying.
+vantage-profile-migration-migrate = Migrate and restart
+vantage-profile-migration-switch = Switch folder only, no copy
+vantage-profile-migration-cancel = Cancel
+vantage-profile-switch-warning = The current profile will not be copied to the new folder. Continuing switches to the new folder and restarts Vantage; an empty folder will start with a fresh profile. The old folder is kept.
+vantage-profile-switch-confirm = Switch and restart
 vantage-profile-location-warning = Changing the folder does not copy the current profile. Close Vantage and move the existing folder first if you want to keep your data.

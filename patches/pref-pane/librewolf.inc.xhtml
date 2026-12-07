@@ -662,6 +662,23 @@
     </hbox>
     <label id="vantage-profile-location-status" hidden="true" />
     <label class="librewolf-warning" data-l10n-id="vantage-profile-location-note" />
+
+    <vbox id="vantage-profile-migration-prompt" hidden="true">
+      <vbox class="vantage-migration-box">
+        <html:h2 data-l10n-id="vantage-profile-migration-title" />
+        <label data-l10n-id="vantage-profile-migration-message" />
+        <label class="librewolf-warning" data-l10n-id="vantage-profile-migration-retention" />
+        <label id="vantage-profile-migration-nonempty"
+               class="librewolf-warning"
+               data-l10n-id="vantage-profile-migration-nonempty"
+               hidden="true" />
+        <hbox class="vantage-migration-buttons" pack="end">
+          <button id="vantage-profile-migration-cancel" data-l10n-id="vantage-profile-migration-cancel" />
+          <button id="vantage-profile-migration-switch" data-l10n-id="vantage-profile-migration-switch" class="vantage-danger-button" />
+          <button id="vantage-profile-migration-migrate" data-l10n-id="vantage-profile-migration-migrate" />
+        </hbox>
+      </vbox>
+    </vbox>
   </vbox>
 </groupbox>
 
