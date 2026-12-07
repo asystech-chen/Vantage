@@ -355,4 +355,6 @@ vantage-profile-switch-confirm = Switch and restart
 vantage-profile-reset-confirm-title = Restore default location
 vantage-profile-reset-confirm = This removes the profile location setting. The next start will use the default profile. The current profile is not copied or moved.
 vantage-profile-reset-confirm-action = Restore default
+vantage-profile-target-not-profile = The target folder is not empty and does not look like a Vantage profile folder. Choose an empty folder or an existing profile folder.
+vantage-profile-switch-warning-nonempty = The target folder already contains a profile. Switching uses that existing data directly and does not copy the current profile. Vantage will restart to apply the change.
 vantage-profile-location-warning = Changing the folder does not copy the current profile. Close Vantage and move the existing folder first if you want to keep your data.

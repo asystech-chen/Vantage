@@ -333,4 +333,6 @@ vantage-profile-switch-confirm = 仍然切換並重新啟動
 vantage-profile-reset-confirm-title = 恢復預設位置
 vantage-profile-reset-confirm = 將刪除設定檔位置設定，下次啟動回到預設設定檔。目前設定不會被複製或移動。
 vantage-profile-reset-confirm-action = 恢復預設
+vantage-profile-target-not-profile = 目標資料夾不是空的，且不像 Vantage 設定檔資料夾。請選擇空資料夾，或包含現有設定的資料夾。
+vantage-profile-switch-warning-nonempty = 目標資料夾已有設定。僅切換會直接使用該資料夾中的現有資料，不會複製目前設定。繼續後會重新啟動 Vantage 生效。
 vantage-profile-location-warning = 更換資料夾不會複製目前設定檔。若要保留資料，請先關閉 Vantage 並移動原資料夾。

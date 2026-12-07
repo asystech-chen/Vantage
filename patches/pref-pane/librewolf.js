@@ -1153,6 +1153,24 @@ var gLibrewolfPane = {
           }
         }
 
+        // 非空目录只有在看起来是已有 profile 时才允许「仅切换」，
+        // 避免把普通文件夹当成配置目录，在旁边补建一堆 profile 文件。
+        if (nonEmpty) {
+          let profileLike = false;
+          for (const name of ["prefs.js", "times.json", "compatibility.ini"]) {
+            const marker = target.clone();
+            marker.append(name);
+            if (marker.exists()) {
+              profileLike = true;
+              break;
+            }
+          }
+          if (!profileLike) {
+            setStatus("vantage-profile-target-not-profile");
+            return;
+          }
+        }
+
         if (!prompt || !migrateBtn || !switchBtn || !cancelBtn || !nonEmptyEl) {
           // 弹窗缺失时退化为直接保存，避免功能不可用。
           await writeConfig(file, value);
@@ -1250,7 +1268,11 @@ var gLibrewolfPane = {
         }
         const win = this._getPaneWindow();
         const title = await this._l10n("vantage-profile-migration-title");
-        const text = await this._l10n("vantage-profile-switch-warning");
+        const text = await this._l10n(
+          pending.nonEmpty
+            ? "vantage-profile-switch-warning-nonempty"
+            : "vantage-profile-switch-warning"
+        );
         const ok = await this._l10n("vantage-profile-switch-confirm");
         const cancel = await this._l10n("vantage-profile-migration-cancel");
         const buttonFlags =

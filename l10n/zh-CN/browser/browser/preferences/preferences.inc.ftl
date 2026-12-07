@@ -332,4 +332,6 @@ vantage-profile-switch-confirm = 仍然切换并重启
 vantage-profile-reset-confirm-title = 恢复默认位置
 vantage-profile-reset-confirm = 将删除配置文件位置设置，下次启动回到默认 profile。当前配置不会被复制或移动。
 vantage-profile-reset-confirm-action = 恢复默认
+vantage-profile-target-not-profile = 目标目录非空，且不像 Vantage 配置目录。请选择空目录，或包含已有配置的目录。
+vantage-profile-switch-warning-nonempty = 目标目录已有配置。仅切换会直接使用该目录中的现有数据，不会复制当前配置。继续后将重启 Vantage 生效。
 vantage-profile-location-warning = 更换文件夹不会复制当前配置文件。若要保留数据，请先关闭 Vantage 并移动原文件夹。
