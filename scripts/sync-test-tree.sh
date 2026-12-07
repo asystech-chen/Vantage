@@ -67,6 +67,6 @@ for lang, dst in targets.items():
 PY
 
 echo
-echo "✅ 同步完成。接下来（示例，DEV 目标）:"
-echo "   推荐: ./build.sh linux-x64-dev"
-echo "   手动: MOZCONFIG=\"$PWD/assets/mozconfig.linux-x64-dev\" make dev"
+echo "✅ 同步完成。接下来:"
+echo "   ./build.sh linux-x64-dev"
+echo "   ./build.sh windows-x64-dev"

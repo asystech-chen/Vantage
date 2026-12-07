@@ -236,8 +236,8 @@ build_target() {
 
   # Step 1: 导出 mozconfig + 准备源码
   export MOZCONFIG="$REPO_ROOT/$mozconfig"
-  if [[ "$dev_flag" == "dev" || "${VANTAGE_INCREMENTAL:-0}" == "1" ]]; then
-    green ">>> [1/3] 增量模式：同步 Vantage 改动 (make sync-tree，保留源码树)..."
+  if [[ "$dev_flag" == "dev" ]]; then
+    green ">>> [1/3] DEV 增量模式：同步 Vantage 改动 (make sync-tree，保留源码树)..."
     yellow "⚠️  只同步 pref-pane / settings / l10n / themes；改了 patches/*.patch 或 version 请用 make dir 全量重建"
     make sync-tree
   else
