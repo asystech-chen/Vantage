@@ -330,3 +330,15 @@ vantage-sync-server-locked = This setting is managed by an administrator and can
 vantage-sync-server-signed-in = You are currently signed in — sign out before switching servers, otherwise the new server will not take effect.
 vantage-sync-server-sync-disabled = Firefox Sync is turned off. Enable “Firefox Sync” above and restart the browser first; otherwise the custom server will not be used.
 vantage-sync-server-note = The server root must serve /.well-known/fxa-client-configuration, for example https://sync.example.com. Only use a server you trust: your sign-in data will be sent to it. Sign out before switching.
+
+vantage-profile-location-heading = Profile location
+vantage-profile-location-description = Store the profile in a different folder. Relative paths are resolved against the folder containing vantage-profile.ini. Changes take effect after restarting Vantage.
+vantage-profile-location-current = Current profile folder: { $path }
+vantage-profile-location-path-label = Folder
+vantage-profile-location-save = Save
+vantage-profile-location-reset = Use default
+vantage-profile-location-saved = Saved. Restart Vantage to use the new location.
+vantage-profile-location-reset-done = Reset. Restart Vantage to return to the default location.
+vantage-profile-location-failed = Could not save the setting: { $error }
+vantage-profile-location-note = This setting is not part of Sync. Close Vantage before moving the profile folder; do not point two installations at the same folder.
+vantage-profile-location-warning = Changing the folder does not copy the current profile. Close Vantage and move the existing folder first if you want to keep your data.

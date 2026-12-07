@@ -1,0 +1,204 @@
+diff --git a/toolkit/profile/nsToolkitProfileService.cpp b/toolkit/profile/nsToolkitProfileService.cpp
+index 3f3359a..2385264 100644
+--- a/toolkit/profile/nsToolkitProfileService.cpp
++++ b/toolkit/profile/nsToolkitProfileService.cpp
+@@ -1568,6 +1568,155 @@ nsresult EnsureDirExists(nsIFile* aPath) {
+   return aPath->Create(nsIFile::DIRECTORY_TYPE, 0700);
+ }
+ 
++#ifdef XP_WIN
++static bool IsAbsoluteProfilePath(const nsACString& aPath) {
++  if (aPath.Length() >= 3 && aPath.CharAt(1) == ':' &&
++      (aPath.CharAt(2) == '\\' || aPath.CharAt(2) == '/')) {
++    return true;
++  }
++
++  return aPath.Length() >= 2 &&
++         (aPath.CharAt(0) == '\\' || aPath.CharAt(0) == '/') &&
++         (aPath.CharAt(1) == '\\' || aPath.CharAt(1) == '/');
++}
++#else
++static bool IsAbsoluteProfilePath(const nsACString& aPath) {
++  return aPath.Length() > 0 && aPath.CharAt(0) == '/';
++}
++#endif
++
++static nsresult NewFileFromAbsolutePath(const nsACString& aPath,
++                                        nsIFile** aResult) {
++#ifdef XP_WIN
++  return NS_NewLocalFile(NS_ConvertUTF8toUTF16(aPath), aResult);
++#else
++  return NS_NewNativeLocalFile(aPath, aResult);
++#endif
++}
++
++static void AddProfileConfigCandidate(
++    nsTArray<nsCOMPtr<nsIFile>>& aCandidates, nsIFile* aDir,
++    const nsACString& aName) {
++  if (!aDir) {
++    return;
++  }
++
++  nsCOMPtr<nsIFile> file;
++  if (NS_FAILED(aDir->Clone(getter_AddRefs(file))) || !file) {
++    return;
++  }
++  if (NS_FAILED(file->AppendNative(aName))) {
++    return;
++  }
++
++  aCandidates.AppendElement(file);
++}
++
++nsresult nsToolkitProfileService::GetVantageConfiguredProfileDir(
++    nsIFile** aResult) {
++  // This is an optional, best-effort feature.  Every failure path returns an
++  // error and lets the normal profile selection continue, so a broken config
++  // can never prevent the browser from starting.
++  if (PR_GetEnv("VANTAGE_DISABLE_PROFILE_CONFIG")) {
++    return NS_ERROR_NOT_AVAILABLE;
++  }
++
++  nsTArray<nsCOMPtr<nsIFile>> candidates;
++
++  nsCOMPtr<nsIFile> greDir;
++  nsresult rv = NS_GetSpecialDirectory(NS_GRE_DIR, getter_AddRefs(greDir));
++  if (rv == NS_ERROR_NOT_INITIALIZED && gDirServiceProvider) {
++    greDir = gDirServiceProvider->GetGREDir();
++    rv = greDir ? NS_OK : NS_ERROR_NOT_AVAILABLE;
++  }
++
++  if (NS_SUCCEEDED(rv) && greDir) {
++    nsCOMPtr<nsIFile> parent;
++    if (NS_SUCCEEDED(greDir->GetParent(getter_AddRefs(parent))) && parent) {
++      nsCOMPtr<nsIFile> dataDir;
++      if (NS_SUCCEEDED(parent->Clone(getter_AddRefs(dataDir))) && dataDir &&
++          NS_SUCCEEDED(dataDir->AppendNative("Data"_ns))) {
++        AddProfileConfigCandidate(candidates, dataDir,
++                                  "vantage-profile.ini"_ns);
++      }
++      AddProfileConfigCandidate(candidates, parent, "vantage-profile.ini"_ns);
++    }
++    AddProfileConfigCandidate(candidates, greDir, "vantage-profile.ini"_ns);
++  }
++
++  AddProfileConfigCandidate(candidates, mAppData.get(),
++                            "vantage-profile.ini"_ns);
++
++  for (const auto& file : candidates) {
++    bool exists = false;
++    rv = file->Exists(&exists);
++    if (NS_FAILED(rv) || !exists) {
++      continue;
++    }
++
++    bool isFile = false;
++    rv = file->IsFile(&isFile);
++    if (NS_FAILED(rv) || !isFile) {
++      continue;
++    }
++
++    nsINIParser parser;
++    rv = parser.Init(file);
++    if (NS_FAILED(rv)) {
++      nsAutoCString nativePath;
++      file->GetNativePath(nativePath);
++      printf_stderr("Vantage: cannot parse profile config %s\n",
++                    nativePath.get());
++      continue;
++    }
++
++    nsAutoCString path;
++    rv = parser.GetString("Profile", "Path", path);
++    if (NS_FAILED(rv)) {
++      continue;
++    }
++
++    path.Trim(" \t\r\n");
++    if (path.IsEmpty()) {
++      continue;
++    }
++
++    nsCOMPtr<nsIFile> rootDir;
++    if (IsAbsoluteProfilePath(path)) {
++      rv = NewFileFromAbsolutePath(path, getter_AddRefs(rootDir));
++    } else {
++      nsCOMPtr<nsIFile> configDir;
++      rv = file->GetParent(getter_AddRefs(configDir));
++      if (NS_SUCCEEDED(rv) && configDir) {
++        rv = NS_NewLocalFileWithRelativeDescriptor(
++            configDir, path, getter_AddRefs(rootDir));
++      }
++    }
++
++    if (NS_FAILED(rv) || !rootDir) {
++      nsAutoCString nativePath;
++      file->GetNativePath(nativePath);
++      printf_stderr("Vantage: invalid profile path in %s\n",
++                    nativePath.get());
++      continue;
++    }
++
++    rv = EnsureDirExists(rootDir);
++    if (NS_FAILED(rv)) {
++      nsAutoCString nativePath;
++      file->GetNativePath(nativePath);
++      printf_stderr("Vantage: cannot create profile directory from %s\n",
++                    nativePath.get());
++      continue;
++    }
++
++    rootDir.forget(aResult);
++    return NS_OK;
++  }
++
++  return NS_ERROR_NOT_AVAILABLE;
++}
++
+ /**
+  * Selects or creates a profile to use based on the profiles database, any
+  * environment variables and any command line arguments. Will not create
+@@ -1934,6 +2083,31 @@ nsresult nsToolkitProfileService::SelectStartupProfile(
+   }
+ #endif
+ 
++  // Vantage: allow a user-selected profile directory through
++  // vantage-profile.ini.  Explicit command line and environment selections
++  // above always win.  Any problem here falls through to the normal selection
++  // instead of turning into a startup failure.
++  if (!aIsResetting) {
++    nsCOMPtr<nsIFile> vantageRootDir;
++    rv = GetVantageConfiguredProfileDir(getter_AddRefs(vantageRootDir));
++    if (NS_SUCCEEDED(rv) && vantageRootDir) {
++      nsCOMPtr<nsIFile> vantageLocalDir;
++      rv = nsToolkitProfileService::gService->GetLocalDirFromRootDir(
++          vantageRootDir, getter_AddRefs(vantageLocalDir));
++      if (NS_SUCCEEDED(rv) && vantageLocalDir) {
++        mStartupReason = "vantage-profile-config"_ns;
++        GetProfileByDir(vantageRootDir, vantageLocalDir,
++                        getter_AddRefs(mCurrent));
++        NS_IF_ADDREF(*aProfile = mCurrent);
++        vantageRootDir.forget(aRootDir);
++        vantageLocalDir.forget(aLocalDir);
++        return NS_OK;
++      }
++      printf_stderr(
++          "Vantage: could not resolve local directory for profile config\n");
++    }
++  }
++
+   if (mProfileDBReadFailed) {
+     return NS_ERROR_NOT_AVAILABLE;
+   }
+diff --git a/toolkit/profile/nsToolkitProfileService.h b/toolkit/profile/nsToolkitProfileService.h
+index 9892991..e5db9ac 100644
+--- a/toolkit/profile/nsToolkitProfileService.h
++++ b/toolkit/profile/nsToolkitProfileService.h
+@@ -119,6 +119,7 @@ class nsToolkitProfileService final : public nsIToolkitProfileService,
+       const nsACString& aStoreID);
+   nsresult GetProfileDescriptor(nsToolkitProfile* aProfile, bool* aIsRelative,
+                                 nsACString& aDescriptor);
++  nsresult GetVantageConfiguredProfileDir(nsIFile** aResult);
+   bool IsProfileForCurrentInstall(nsToolkitProfile* aProfile);
+   void ClearProfileFromOtherInstalls(nsToolkitProfile* aProfile);
+   nsresult MaybeMakeDefaultDedicatedProfile(nsToolkitProfile* aProfile,

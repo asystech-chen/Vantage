@@ -83,6 +83,9 @@ var gLibrewolfPane = {
     // ---- 同步服务器：默认 Mozilla，可切换为自建 Firefox Accounts ----
     this.initSyncServer();
 
+    // ---- 配置文件位置（vantage-profile.ini，启动时由源码补丁读取）----
+    this.initProfileLocation().catch(() => {});
+
     // Set all event listeners on checkboxes
     // AI Chat（主开关，browser.ml.chat.enabled）：勾选时若新侧栏未显示（sidebar.revamp=false）
     // 则自动启用——与设置-常规「显示侧栏」同 pref、同 enabledViaSettings 副作用；
@@ -957,6 +960,137 @@ var gLibrewolfPane = {
 
     // Notify observers that the UI is now ready
     Services.obs.notifyObservers(window, "librewolf-pane-loaded");
+  },
+
+  // ---- 配置文件位置（vantage-profile.ini）----
+
+  async initProfileLocation() {
+    const currentEl = document.getElementById(
+      "vantage-profile-location-current"
+    );
+    const input = document.getElementById("vantage-profile-location-path");
+    const saveBtn = document.getElementById("vantage-profile-location-save");
+    const resetBtn = document.getElementById("vantage-profile-location-reset");
+    const statusEl = document.getElementById("vantage-profile-location-status");
+    if (!currentEl || !input || !saveBtn || !resetBtn || !statusEl) {
+      return;
+    }
+
+    const CONFIG_NAME = "vantage-profile.ini";
+
+    // Keep this order in sync with GetVantageConfiguredProfileDir() in
+    // toolkit/profile/nsToolkitProfileService.cpp.
+    const getConfigFile = () => {
+      const greDir = Services.dirsvc.get("GreD", Ci.nsIFile);
+      const parent = greDir.parent;
+      const dataDir = parent.clone();
+      dataDir.append("Data");
+
+      const candidates = [];
+      if (dataDir.exists() && dataDir.isDirectory()) {
+        let file = dataDir.clone();
+        file.append(CONFIG_NAME);
+        candidates.push(file);
+      }
+      let rootFile = parent.clone();
+      rootFile.append(CONFIG_NAME);
+      candidates.push(rootFile);
+      let greFile = greDir.clone();
+      greFile.append(CONFIG_NAME);
+      candidates.push(greFile);
+      let uappFile = Services.dirsvc.get("UAppData", Ci.nsIFile).clone();
+      uappFile.append(CONFIG_NAME);
+      candidates.push(uappFile);
+
+      for (const file of candidates) {
+        if (file.exists()) {
+          return file;
+        }
+      }
+
+      // Creating a new config: portable builds get Data/, installed builds
+      // get UAppData/.
+      if (dataDir.exists() && dataDir.isDirectory()) {
+        let file = dataDir.clone();
+        file.append(CONFIG_NAME);
+        return file;
+      }
+      return uappFile;
+    };
+
+    const readPath = async file => {
+      try {
+        if (!(await IOUtils.exists(file.path))) {
+          return "";
+        }
+        const text = await IOUtils.readUTF8(file.path);
+        let section = "";
+        for (const line of text.split(/\r?\n/)) {
+          const sec = line.match(/^\s*\[([^\]]+)\]\s*$/);
+          if (sec) {
+            section = sec[1].toLowerCase();
+            continue;
+          }
+          if (section !== "profile") {
+            continue;
+          }
+          const kv = line.match(/^\s*path\s*=\s*(.*)$/i);
+          if (kv) {
+            return kv[1].trim();
+          }
+        }
+      } catch (e) {}
+      return "";
+    };
+
+    const setStatus = (id, args) => {
+      document.l10n.setAttributes(statusEl, id, args);
+      statusEl.hidden = false;
+    };
+
+    const refresh = async () => {
+      const file = getConfigFile();
+      input.value = await readPath(file);
+      let current = "";
+      try {
+        current = Services.dirsvc.get("ProfD", Ci.nsIFile).path;
+      } catch (e) {}
+      document.l10n.setAttributes(
+        currentEl,
+        "vantage-profile-location-current",
+        { path: current }
+      );
+    };
+
+    await refresh();
+
+    saveBtn.addEventListener("command", async () => {
+      const value = input.value.trim();
+      const file = getConfigFile();
+      try {
+        if (!value) {
+          await IOUtils.remove(file.path, { ignoreAbsent: true });
+          setStatus("vantage-profile-location-reset-done");
+        } else {
+          await IOUtils.writeUTF8(file.path, `[Profile]\nPath=${value}\n`);
+          setStatus("vantage-profile-location-saved");
+        }
+        await refresh();
+      } catch (e) {
+        setStatus("vantage-profile-location-failed", { error: String(e) });
+      }
+    });
+
+    resetBtn.addEventListener("command", async () => {
+      const file = getConfigFile();
+      try {
+        await IOUtils.remove(file.path, { ignoreAbsent: true });
+        setStatus("vantage-profile-location-reset-done");
+        await refresh();
+      } catch (e) {
+        setStatus("vantage-profile-location-failed", { error: String(e) });
+      }
+    });
   },
 
   // ---- 同步服务器（自定义 Firefox Accounts / Sync）----

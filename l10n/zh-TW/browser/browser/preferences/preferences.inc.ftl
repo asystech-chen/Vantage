@@ -308,3 +308,15 @@ vantage-sync-server-locked = 此設定由管理員鎖定，無法修改。
 vantage-sync-server-signed-in = 目前已登入：切換伺服器前必須先登出，否則新伺服器不會生效。
 vantage-sync-server-sync-disabled = Firefox 同步目前關閉。請先勾選上方的「啟用 Firefox 同步」並重新啟動瀏覽器，否則自訂伺服器不會生效。
 vantage-sync-server-note = 伺服器根位址需提供 /.well-known/fxa-client-configuration，例如 https://sync.example.com。只填寫你信任的伺服器：登入資訊會傳送到該伺服器。切換前請先登出。
+
+vantage-profile-location-heading = 設定檔位置
+vantage-profile-location-description = 將設定檔儲存到其他資料夾。相對路徑相對於 vantage-profile.ini 所在目錄解析；修改後重新啟動 Vantage 生效。
+vantage-profile-location-current = 目前設定檔目錄：{ $path }
+vantage-profile-location-path-label = 資料夾
+vantage-profile-location-save = 儲存
+vantage-profile-location-reset = 恢復預設
+vantage-profile-location-saved = 已儲存。重新啟動 Vantage 後使用新位置。
+vantage-profile-location-reset-done = 已恢復預設。重新啟動 Vantage 後回到預設位置。
+vantage-profile-location-failed = 儲存失敗：{ $error }
+vantage-profile-location-note = 此設定不屬於同步。移動設定檔前請先關閉 Vantage；不要讓兩個安裝指向同一個資料夾。
+vantage-profile-location-warning = 更換資料夾不會複製目前設定檔。若要保留資料，請先關閉 Vantage 並移動原資料夾。

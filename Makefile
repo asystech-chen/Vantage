@@ -325,8 +325,12 @@ package :
 	    fi; \
 	    printf '@echo off\r\n' > $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
 	    printf 'set "HERE=%%~dp0"\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
-	    printf 'if not exist "%%HERE%%Data\\profile" mkdir "%%HERE%%Data\\profile"\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
-	    printf 'start "" "%%HERE%%$(APP_NAME)\\$(APP_NAME).exe" -profile "%%HERE%%Data\\profile" -no-remote %%*\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
+	    printf 'if exist "%%HERE%%Data\\vantage-profile.ini" (\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
+	    printf '  start "" "%%HERE%%$(APP_NAME)\\$(APP_NAME).exe" -no-remote %%*\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
+	    printf ') else (\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
+	    printf '  if not exist "%%HERE%%Data\\profile" mkdir "%%HERE%%Data\\profile"\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
+	    printf '  start "" "%%HERE%%$(APP_NAME)\\$(APP_NAME).exe" -profile "%%HERE%%Data\\profile" -no-remote %%*\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
+	    printf ')\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
 	    rm -f $(APP_NAME)-$(version)-$(release).win-$$ARCH.portable.zip; zip -qr $(APP_NAME)-$(version)-$(release).win-$$ARCH.portable.zip $(APP_NAME)-portable; \
 	    rm -rf $(APP_NAME)-portable; \
 	    echo ">>> [WIN-PORTABLE] $(APP_NAME)-$(version)-$(release).win-$$ARCH.portable.zip"; \

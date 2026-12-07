@@ -292,6 +292,27 @@
 </groupbox>
 
 <groupbox hidden="true" data-category="paneVantage">
+  <html:h2 data-l10n-id="vantage-profile-location-heading" />
+
+  <vbox class="indent">
+    <label data-l10n-id="vantage-profile-location-description" />
+    <label class="librewolf-warning" data-l10n-id="vantage-profile-location-warning" />
+    <label id="vantage-profile-location-current" />
+    <hbox align="center">
+      <label data-l10n-id="vantage-profile-location-path-label" flex="1" />
+      <html:input type="text" id="vantage-profile-location-path" flex="2"
+                  placeholder="D:\VantageProfile" />
+    </hbox>
+    <hbox class="vantage-sync-server-buttons" pack="start">
+      <button id="vantage-profile-location-save" data-l10n-id="vantage-profile-location-save" />
+      <button id="vantage-profile-location-reset" data-l10n-id="vantage-profile-location-reset" />
+    </hbox>
+    <label id="vantage-profile-location-status" hidden="true" />
+    <label class="librewolf-warning" data-l10n-id="vantage-profile-location-note" />
+  </vbox>
+</groupbox>
+
+<groupbox hidden="true" data-category="paneVantage">
   <html:h2 data-l10n-id="vantage-download-speed-heading" />
 
   <vbox>

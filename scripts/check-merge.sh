@@ -96,6 +96,7 @@ VANTAGE_PATCHES=(
     "patches/ui-patches/vantage-onboarding.patch"
     "patches/ui-patches/vantage-onboarding-trigger.patch"
     "patches/ui-patches/vantage-workspace-button.patch"
+    "patches/vantage-profile-location.patch"
 )
 
 for p in "${VANTAGE_PATCHES[@]}"; do
