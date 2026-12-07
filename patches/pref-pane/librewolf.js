@@ -1064,6 +1064,45 @@ var gLibrewolfPane = {
 
     await refresh();
 
+    const browseBtn = document.getElementById(
+      "vantage-profile-location-browse"
+    );
+    if (browseBtn) {
+      browseBtn.addEventListener("command", async () => {
+        const fp = Cc["@mozilla.org/filepicker;1"].createInstance(
+          Ci.nsIFilePicker
+        );
+        const win = this._getPaneWindow();
+        const bc =
+          (win && win.browsingContext) ||
+          (win && win.docShell && win.docShell.browsingContext);
+        if (!bc) {
+          return;
+        }
+        fp.init(
+          bc,
+          await this._l10n("vantage-profile-location-heading"),
+          Ci.nsIFilePicker.modeGetFolder
+        );
+        const current = input.value.trim();
+        if (current) {
+          try {
+            const dir = Cc["@mozilla.org/file/local;1"].createInstance(
+              Ci.nsIFile
+            );
+            dir.initWithPath(current);
+            if (dir.exists() && dir.isDirectory()) {
+              fp.displayDirectory = dir;
+            }
+          } catch (e) {}
+        }
+        const rv = await new Promise(resolve => fp.open(resolve));
+        if (rv === Ci.nsIFilePicker.returnOK && fp.file) {
+          input.value = fp.file.path;
+        }
+      });
+    }
+
     saveBtn.addEventListener("command", async () => {
       const value = input.value.trim();
       const file = getConfigFile();
@@ -1102,6 +1141,7 @@ var gLibrewolfPane = {
     const controls = document.getElementById(
       "vantage-sync-server-custom-controls"
     );
+    const configEl = document.getElementById("vantage-sync-server-config");
     const input = document.getElementById("vantage-sync-server-url");
     const testBtn = document.getElementById("vantage-sync-server-test");
     const saveBtn = document.getElementById("vantage-sync-server-save");
@@ -1226,6 +1266,7 @@ var gLibrewolfPane = {
       const locked = isLocked();
       const syncEnabled = isSyncEnabled();
       const disabled = locked || !syncEnabled;
+      setHidden(configEl, !syncEnabled);
       for (const el of [official, custom, input, testBtn, saveBtn]) {
         if (el) {
           el.disabled = disabled;

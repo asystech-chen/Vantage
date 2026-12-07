@@ -129,19 +129,6 @@
   </vbox>
 
   <hbox>
-    <checkbox id="librewolf-sync-checkbox" data-l10n-id="librewolf-sync-checkbox" preference="identity.fxaccounts.enabled" flex="1" />
-    <html:label for="librewolf-sync-collapse" class="sidebar-footer-link" pack="end"> <image class="sidebar-footer-icon help-icon"/> </html:label>
-  </hbox>
-  <vbox class="librewolf-collapse indent">
-    <html:input type="checkbox" id="librewolf-sync-collapse" />
-    <vbox class="librewolf-collapsed tracking-protection-ui content-blocking-category">
-      <label data-l10n-id="librewolf-sync-description" />
-      <html:div> <image src="chrome://global/skin/icons/warning.svg" /> <label data-l10n-id="librewolf-sync-warning1" class="librewolf-warning" /> </html:div>
-      <checkbox preference="identity.fxaccounts.enabled" label="identity.fxaccounts.enabled" />
-    </vbox>
-  </vbox>
-  
-  <hbox>
     <checkbox id="librewolf-autocopy-checkbox" data-l10n-id="librewolf-autocopy-checkbox" preference="clipboard.autocopy" flex="1" />
     <html:label for="librewolf-autocopy-collapse" class="sidebar-footer-link" pack="end"> <image class="sidebar-footer-icon help-icon"/> </html:label>
   </hbox>
@@ -250,65 +237,60 @@
   <html:h2 data-l10n-id="vantage-sync-server-heading" />
 
   <vbox class="indent">
-    <label data-l10n-id="vantage-sync-server-description" />
-
-    <radiogroup id="vantage-sync-server-mode">
-      <radio id="vantage-sync-server-official"
-             data-l10n-id="vantage-sync-server-official"
-             value="official" />
-      <radio id="vantage-sync-server-custom"
-             data-l10n-id="vantage-sync-server-custom"
-             value="custom" />
-    </radiogroup>
-
-    <vbox id="vantage-sync-server-custom-controls" hidden="true">
-      <hbox align="center">
-        <label data-l10n-id="vantage-sync-server-url-label" flex="1" />
-        <html:input type="text" id="vantage-sync-server-url" flex="1"
-                    placeholder="https://sync.example.com" />
-      </hbox>
-
-      <hbox class="vantage-sync-server-buttons" pack="start">
-        <button id="vantage-sync-server-test" data-l10n-id="vantage-sync-server-test" />
-        <button id="vantage-sync-server-save" data-l10n-id="vantage-sync-server-save" />
-      </hbox>
+    <hbox>
+      <checkbox id="librewolf-sync-checkbox" data-l10n-id="librewolf-sync-checkbox" preference="identity.fxaccounts.enabled" flex="1" />
+      <html:label for="librewolf-sync-collapse" class="sidebar-footer-link" pack="end"> <image class="sidebar-footer-icon help-icon"/> </html:label>
+    </hbox>
+    <vbox class="librewolf-collapse indent">
+      <html:input type="checkbox" id="librewolf-sync-collapse" />
+      <vbox class="librewolf-collapsed tracking-protection-ui content-blocking-category">
+        <label data-l10n-id="librewolf-sync-description" />
+        <html:div> <image src="chrome://global/skin/icons/warning.svg" /> <label data-l10n-id="librewolf-sync-warning1" class="librewolf-warning" /> </html:div>
+        <checkbox preference="identity.fxaccounts.enabled" label="identity.fxaccounts.enabled" />
+      </vbox>
     </vbox>
 
-    <label id="vantage-sync-server-status" hidden="true" />
-    <hbox id="vantage-sync-server-signed-in"
-          class="vantage-sync-server-notice"
-          align="start"
-          hidden="true">
-      <image class="vantage-sync-server-notice-icon"
-             src="chrome://global/skin/icons/warning.svg" />
-      <label data-l10n-id="vantage-sync-server-signed-in" flex="1" />
-    </hbox>
+    <vbox id="vantage-sync-server-config">
+      <label data-l10n-id="vantage-sync-server-description" />
+
+      <radiogroup id="vantage-sync-server-mode">
+        <radio id="vantage-sync-server-official"
+               data-l10n-id="vantage-sync-server-official"
+               value="official" />
+        <radio id="vantage-sync-server-custom"
+               data-l10n-id="vantage-sync-server-custom"
+               value="custom" />
+      </radiogroup>
+
+      <vbox id="vantage-sync-server-custom-controls" hidden="true">
+        <hbox align="center">
+          <label data-l10n-id="vantage-sync-server-url-label" flex="1" />
+          <html:input type="text" id="vantage-sync-server-url" flex="1"
+                      placeholder="https://sync.example.com" />
+        </hbox>
+
+        <hbox class="vantage-sync-server-buttons" pack="start">
+          <button id="vantage-sync-server-test" data-l10n-id="vantage-sync-server-test" />
+          <button id="vantage-sync-server-save" data-l10n-id="vantage-sync-server-save" />
+        </hbox>
+      </vbox>
+
+      <label id="vantage-sync-server-status" hidden="true" />
+      <hbox id="vantage-sync-server-signed-in"
+            class="vantage-sync-server-notice"
+            align="start"
+            hidden="true">
+        <image class="vantage-sync-server-notice-icon"
+               src="chrome://global/skin/icons/warning.svg" />
+        <label data-l10n-id="vantage-sync-server-signed-in" flex="1" />
+      </hbox>
+      <label data-l10n-id="vantage-sync-server-note" />
+    </vbox>
+
     <label id="vantage-sync-server-sync-disabled"
            data-l10n-id="vantage-sync-server-sync-disabled"
            class="librewolf-warning"
            hidden="true" />
-    <label data-l10n-id="vantage-sync-server-note" />
-  </vbox>
-</groupbox>
-
-<groupbox hidden="true" data-category="paneVantage">
-  <html:h2 data-l10n-id="vantage-profile-location-heading" />
-
-  <vbox class="indent">
-    <label data-l10n-id="vantage-profile-location-description" />
-    <label class="librewolf-warning" data-l10n-id="vantage-profile-location-warning" />
-    <label id="vantage-profile-location-current" />
-    <hbox align="center">
-      <label data-l10n-id="vantage-profile-location-path-label" flex="1" />
-      <html:input type="text" id="vantage-profile-location-path" flex="2"
-                  placeholder="D:\VantageProfile" />
-    </hbox>
-    <hbox class="vantage-sync-server-buttons" pack="start">
-      <button id="vantage-profile-location-save" data-l10n-id="vantage-profile-location-save" />
-      <button id="vantage-profile-location-reset" data-l10n-id="vantage-profile-location-reset" />
-    </hbox>
-    <label id="vantage-profile-location-status" hidden="true" />
-    <label class="librewolf-warning" data-l10n-id="vantage-profile-location-note" />
   </vbox>
 </groupbox>
 
@@ -492,17 +474,6 @@
     </vbox>
   </vbox>
 
-  <hbox>
-    <checkbox id="vantage-insecure-field-warning-checkbox" data-l10n-id="vantage-insecure-field-warning-checkbox" preference="vantage.security.insecure-field-warning.show-on-local" flex="1" />
-    <html:label for="vantage-insecure-field-warning-collapse" class="sidebar-footer-link" pack="end"> <image class="sidebar-footer-icon help-icon"/> </html:label>
-  </hbox>
-  <vbox class="librewolf-collapse indent">
-    <html:input type="checkbox" id="vantage-insecure-field-warning-collapse" />
-    <vbox class="librewolf-collapsed tracking-protection-ui content-blocking-category">
-      <label data-l10n-id="vantage-insecure-field-warning-description" />
-    </vbox>
-  </vbox>
-
 </groupbox>
 
 <groupbox hidden="true" data-category="paneVantage">
@@ -660,6 +631,38 @@
     </vbox>
   </vbox>
 
+  <hbox>
+    <checkbox id="vantage-insecure-field-warning-checkbox" data-l10n-id="vantage-insecure-field-warning-checkbox" preference="vantage.security.insecure-field-warning.show-on-local" flex="1" />
+    <html:label for="vantage-insecure-field-warning-collapse" class="sidebar-footer-link" pack="end"> <image class="sidebar-footer-icon help-icon"/> </html:label>
+  </hbox>
+  <vbox class="librewolf-collapse indent">
+    <html:input type="checkbox" id="vantage-insecure-field-warning-collapse" />
+    <vbox class="librewolf-collapsed tracking-protection-ui content-blocking-category">
+      <label data-l10n-id="vantage-insecure-field-warning-description" />
+    </vbox>
+  </vbox>
+
+</groupbox>
+
+<groupbox hidden="true" data-category="paneVantage">
+  <html:h2 data-l10n-id="vantage-profile-location-heading" />
+
+  <vbox class="indent">
+    <label data-l10n-id="vantage-profile-location-description" />
+    <label class="librewolf-warning" data-l10n-id="vantage-profile-location-warning" />
+    <label id="vantage-profile-location-current" />
+    <hbox align="center">
+      <label data-l10n-id="vantage-profile-location-path-label" flex="1" />
+      <html:input type="text" id="vantage-profile-location-path" flex="2" />
+      <button id="vantage-profile-location-browse" data-l10n-id="vantage-profile-location-browse" />
+    </hbox>
+    <hbox class="vantage-sync-server-buttons" pack="start">
+      <button id="vantage-profile-location-save" data-l10n-id="vantage-profile-location-save" />
+      <button id="vantage-profile-location-reset" data-l10n-id="vantage-profile-location-reset" />
+    </hbox>
+    <label id="vantage-profile-location-status" hidden="true" />
+    <label class="librewolf-warning" data-l10n-id="vantage-profile-location-note" />
+  </vbox>
 </groupbox>
 
 <groupbox hidden="true" data-category="paneVantage">

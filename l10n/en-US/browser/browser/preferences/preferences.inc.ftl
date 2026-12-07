@@ -310,7 +310,7 @@ vantage-taskbar-tabs-description = Windows only. On Linux it depends on the desk
 
 
 # Vantage: custom Sync server
-vantage-sync-server-heading = Sync server
+vantage-sync-server-heading = Sync
 vantage-sync-server-description = By default Vantage uses Mozilla’s account and Sync services. Select “Use a custom server” below to use a self-hosted Firefox Accounts server instead.
 vantage-sync-server-official =
     .label = Use Mozilla’s servers
@@ -335,6 +335,7 @@ vantage-profile-location-heading = Profile location
 vantage-profile-location-description = Store the profile in a different folder. Relative paths are resolved against the folder containing vantage-profile.ini. Changes take effect after restarting Vantage.
 vantage-profile-location-current = Current profile folder: { $path }
 vantage-profile-location-path-label = Folder
+vantage-profile-location-browse = Browse…
 vantage-profile-location-save = Save
 vantage-profile-location-reset = Use default
 vantage-profile-location-saved = Saved. Restart Vantage to use the new location.

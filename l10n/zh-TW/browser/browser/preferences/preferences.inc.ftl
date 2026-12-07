@@ -288,7 +288,7 @@ vantage-taskbar-tabs-description = 僅 Windows；Linux 視桌面環境而定。
 
 
 # Vantage：自訂同步伺服器
-vantage-sync-server-heading = 同步伺服器
+vantage-sync-server-heading = 同步
 vantage-sync-server-description = 預設使用 Mozilla 的帳號與同步服務。選擇下面的「使用自訂伺服器」可改用自建的 Firefox Accounts 伺服器。
 vantage-sync-server-official =
     .label = 使用 Mozilla 官方伺服器
@@ -313,6 +313,7 @@ vantage-profile-location-heading = 設定檔位置
 vantage-profile-location-description = 將設定檔儲存到其他資料夾。相對路徑相對於 vantage-profile.ini 所在目錄解析；修改後重新啟動 Vantage 生效。
 vantage-profile-location-current = 目前設定檔目錄：{ $path }
 vantage-profile-location-path-label = 資料夾
+vantage-profile-location-browse = 瀏覽…
 vantage-profile-location-save = 儲存
 vantage-profile-location-reset = 恢復預設
 vantage-profile-location-saved = 已儲存。重新啟動 Vantage 後使用新位置。
