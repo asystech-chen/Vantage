@@ -1099,12 +1099,13 @@ var gLibrewolfPane = {
         const rv = await new Promise(resolve => fp.open(resolve));
         if (rv === Ci.nsIFilePicker.returnOK && fp.file) {
           input.value = fp.file.path;
+          // 选择目录后直接保存，避免用户以为选中就生效而漏点「保存」。
+          await savePath(fp.file.path);
         }
       });
     }
 
-    saveBtn.addEventListener("command", async () => {
-      const value = input.value.trim();
+    const savePath = async value => {
       const file = getConfigFile();
       try {
         if (!value) {
@@ -1117,6 +1118,15 @@ var gLibrewolfPane = {
         await refresh();
       } catch (e) {
         setStatus("vantage-profile-location-failed", { error: String(e) });
+      }
+    };
+
+    saveBtn.addEventListener("command", () => savePath(input.value.trim()));
+    input.addEventListener("change", () => savePath(input.value.trim()));
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        savePath(input.value.trim());
       }
     });
 
