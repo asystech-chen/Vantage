@@ -1,5 +1,5 @@
 diff --git a/toolkit/profile/nsToolkitProfileService.cpp b/toolkit/profile/nsToolkitProfileService.cpp
-index 3f3359a..059e600 100644
+index 3f3359a..e962618 100644
 --- a/toolkit/profile/nsToolkitProfileService.cpp
 +++ b/toolkit/profile/nsToolkitProfileService.cpp
 @@ -1568,6 +1568,363 @@ nsresult EnsureDirExists(nsIFile* aPath) {
@@ -366,7 +366,38 @@ index 3f3359a..059e600 100644
  /**
   * Selects or creates a profile to use based on the profiles database, any
   * environment variables and any command line arguments. Will not create
-@@ -1934,6 +2291,31 @@ nsresult nsToolkitProfileService::SelectStartupProfile(
+@@ -1637,6 +1994,30 @@ nsresult nsToolkitProfileService::SelectStartupProfile(
+   PR_SetEnv("SELECTABLE_PROFILE_RESET_PATH=");
+   PR_SetEnv("SELECTABLE_PROFILE_RESET_STORE_ID=");
+ 
++  // Firefox reuses XRE_PROFILE_PATH from the previous session when it restarts
++  // itself.  Vantage's profile location setting must win in that case, or
++  // changing the folder would require two restarts.
++  if (!aIsResetting && PR_GetEnv("MOZ_APP_RESTART")) {
++    nsCOMPtr<nsIFile> vantageRootDir;
++    rv = GetVantageConfiguredProfileDir(getter_AddRefs(vantageRootDir));
++    if (NS_SUCCEEDED(rv) && vantageRootDir) {
++      nsCOMPtr<nsIFile> vantageLocalDir;
++      rv = nsToolkitProfileService::gService->GetLocalDirFromRootDir(
++          vantageRootDir, getter_AddRefs(vantageLocalDir));
++      if (NS_SUCCEEDED(rv) && vantageLocalDir) {
++        mStartupReason = "vantage-profile-config"_ns;
++        GetProfileByDir(vantageRootDir, vantageLocalDir,
++                        getter_AddRefs(mCurrent));
++        NS_IF_ADDREF(*aProfile = mCurrent);
++        vantageRootDir.forget(aRootDir);
++        vantageLocalDir.forget(aLocalDir);
++        return NS_OK;
++      }
++      printf_stderr(
++          "Vantage: could not resolve local directory for profile config\n");
++    }
++  }
++
+   // Use the profile specified in the environment variables (generally from an
+   // app initiated restart).
+   nsCOMPtr<nsIFile> lf = GetFileFromEnv("XRE_PROFILE_PATH");
+@@ -1934,6 +2315,31 @@ nsresult nsToolkitProfileService::SelectStartupProfile(
    }
  #endif
  

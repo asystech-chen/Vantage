@@ -125,8 +125,9 @@
 	width: min(560px, 90vw);
 	padding: 20px 22px;
 	border-radius: 10px;
-	background: var(--in-content-box-background, #fff);
-	border: 1px solid var(--in-content-border-color, rgba(0, 0, 0, 0.2));
+	background: var(--background-color-box, var(--in-content-page-background, #fff));
+	color: var(--text-color, inherit);
+	border: 1px solid var(--border-color, var(--in-content-border-color, rgba(0, 0, 0, 0.2)));
 	box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
 }
 
