@@ -252,8 +252,14 @@
   <vbox class="indent">
     <label data-l10n-id="vantage-sync-server-description" />
 
-    <checkbox id="vantage-sync-server-custom-checkbox"
-              data-l10n-id="vantage-sync-server-custom-checkbox" />
+    <radiogroup id="vantage-sync-server-mode">
+      <radio id="vantage-sync-server-official"
+             data-l10n-id="vantage-sync-server-official"
+             value="official" />
+      <radio id="vantage-sync-server-custom"
+             data-l10n-id="vantage-sync-server-custom"
+             value="custom" />
+    </radiogroup>
 
     <vbox id="vantage-sync-server-custom-controls" hidden="true">
       <hbox align="center">

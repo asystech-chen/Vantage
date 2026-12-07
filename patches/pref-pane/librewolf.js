@@ -962,9 +962,9 @@ var gLibrewolfPane = {
   // ---- 同步服务器（自定义 Firefox Accounts / Sync）----
 
   initSyncServer() {
-    const customCheckbox = document.getElementById(
-      "vantage-sync-server-custom-checkbox"
-    );
+    const mode = document.getElementById("vantage-sync-server-mode");
+    const official = document.getElementById("vantage-sync-server-official");
+    const custom = document.getElementById("vantage-sync-server-custom");
     const controls = document.getElementById(
       "vantage-sync-server-custom-controls"
     );
@@ -973,7 +973,7 @@ var gLibrewolfPane = {
     const saveBtn = document.getElementById("vantage-sync-server-save");
     const statusEl = document.getElementById("vantage-sync-server-status");
     const signedInEl = document.getElementById("vantage-sync-server-signed-in");
-    if (!customCheckbox || !controls || !input || !statusEl) {
+    if (!mode || !official || !custom || !controls || !input || !statusEl) {
       return;
     }
 
@@ -1045,14 +1045,16 @@ var gLibrewolfPane = {
     const syncUi = () => {
       const url = currentURL();
       const useCustom = !!url;
-      customCheckbox.checked = useCustom;
+      official.checked = !useCustom;
+      custom.checked = useCustom;
+      mode.value = useCustom ? "custom" : "official";
       controls.hidden = !useCustom;
       if (url && input.value !== url) {
         input.value = url;
       }
 
       const locked = isLocked();
-      for (const el of [customCheckbox, input, testBtn, saveBtn]) {
+      for (const el of [official, custom, input, testBtn, saveBtn]) {
         if (el) {
           el.disabled = locked;
         }
@@ -1226,17 +1228,20 @@ var gLibrewolfPane = {
       return result.ok;
     };
 
-    customCheckbox.addEventListener("command", async () => {
+    official.addEventListener("command", async () => {
       if (isLocked()) {
         return;
       }
-      if (!customCheckbox.checked) {
-        try {
-          Services.prefs.clearUserPref(PREF);
-        } catch (e) {}
-        resetDerivedConfig();
-        syncUi();
-        await setStatus("vantage-sync-server-reset-done");
+      try {
+        Services.prefs.clearUserPref(PREF);
+      } catch (e) {}
+      resetDerivedConfig();
+      syncUi();
+      await setStatus("vantage-sync-server-reset-done");
+    });
+
+    custom.addEventListener("command", () => {
+      if (isLocked()) {
         return;
       }
       controls.hidden = false;

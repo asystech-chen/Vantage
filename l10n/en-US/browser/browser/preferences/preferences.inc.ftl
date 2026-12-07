@@ -311,9 +311,11 @@ vantage-taskbar-tabs-description = Windows only. On Linux it depends on the desk
 
 # Vantage: custom Sync server
 vantage-sync-server-heading = Sync server
-vantage-sync-server-description = By default Vantage uses Mozilla’s account and Sync services. Check the option below to use a self-hosted Firefox Accounts server instead.
-vantage-sync-server-custom-checkbox =
-    .label = Use a custom Sync server
+vantage-sync-server-description = By default Vantage uses Mozilla’s account and Sync services. Select “Use a custom server” below to use a self-hosted Firefox Accounts server instead.
+vantage-sync-server-official =
+    .label = Use Mozilla’s servers
+vantage-sync-server-custom =
+    .label = Use a custom server
 vantage-sync-server-url-label = Server address
 vantage-sync-server-test = Test connection
 vantage-sync-server-save = Save

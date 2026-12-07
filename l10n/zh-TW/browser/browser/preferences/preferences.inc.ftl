@@ -289,9 +289,11 @@ vantage-taskbar-tabs-description = 僅 Windows；Linux 視桌面環境而定。
 
 # Vantage：自訂同步伺服器
 vantage-sync-server-heading = 同步伺服器
-vantage-sync-server-description = 預設使用 Mozilla 的帳號與同步服務。勾選下面的選項可改用自建的 Firefox Accounts 伺服器。
-vantage-sync-server-custom-checkbox =
-    .label = 使用自訂同步伺服器
+vantage-sync-server-description = 預設使用 Mozilla 的帳號與同步服務。選擇下面的「使用自訂伺服器」可改用自建的 Firefox Accounts 伺服器。
+vantage-sync-server-official =
+    .label = 使用 Mozilla 官方伺服器
+vantage-sync-server-custom =
+    .label = 使用自訂伺服器
 vantage-sync-server-url-label = 伺服器位址
 vantage-sync-server-test = 測試連線
 vantage-sync-server-save = 儲存
