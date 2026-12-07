@@ -1012,8 +1012,24 @@ var gLibrewolfPane = {
 
     const isSignedIn = () => {
       try {
+        let ui = window.UIState;
+        if (!ui) {
+          ui = ChromeUtils.importESModule(
+            "resource://services-sync/UIState.sys.mjs"
+          ).UIState;
+        }
+        if (
+          !ui ||
+          typeof ui.get !== "function" ||
+          typeof ui.STATUS_SIGNED_IN !== "string"
+        ) {
+          return false;
+        }
+        const state = ui.get();
         return (
-          window.UIState?.get()?.status === window.UIState?.STATUS_SIGNED_IN
+          !!state &&
+          state.status === ui.STATUS_SIGNED_IN &&
+          !!state.email
         );
       } catch (e) {
         return false;
