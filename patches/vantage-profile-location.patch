@@ -1,8 +1,8 @@
 diff --git a/toolkit/profile/nsToolkitProfileService.cpp b/toolkit/profile/nsToolkitProfileService.cpp
-index 3f3359a..a57941f 100644
+index 3f3359a..5894a2c 100644
 --- a/toolkit/profile/nsToolkitProfileService.cpp
 +++ b/toolkit/profile/nsToolkitProfileService.cpp
-@@ -1568,6 +1568,442 @@ nsresult EnsureDirExists(nsIFile* aPath) {
+@@ -1568,6 +1568,443 @@ nsresult EnsureDirExists(nsIFile* aPath) {
    return aPath->Create(nsIFile::DIRECTORY_TYPE, 0700);
  }
  
@@ -403,7 +403,8 @@ index 3f3359a..a57941f 100644
 +                  nsCOMPtr<nsIOutputStream> out;
 +                  if (NS_SUCCEEDED(NS_NewLocalFileOutputStream(
 +                          getter_AddRefs(out), newCleanup))) {
-+                    out->Write(data.get(), data.Length());
++                    uint32_t written = 0;
++                    out->Write(data.get(), data.Length(), &written);
 +                    out->Close();
 +                  }
 +                }
@@ -445,7 +446,7 @@ index 3f3359a..a57941f 100644
  /**
   * Selects or creates a profile to use based on the profiles database, any
   * environment variables and any command line arguments. Will not create
-@@ -1934,6 +2370,31 @@ nsresult nsToolkitProfileService::SelectStartupProfile(
+@@ -1934,6 +2371,31 @@ nsresult nsToolkitProfileService::SelectStartupProfile(
    }
  #endif
  
