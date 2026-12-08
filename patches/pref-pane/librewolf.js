@@ -1899,9 +1899,15 @@ var gLibrewolfPane = {
     }
     button.addEventListener("command", () => {
       try {
-        window.openWebLinkIn("about:chromiumextensions", "tab");
+        window.openTrustedLinkIn("about:chromiumextensions", "tab", {
+          relatedToCurrent: true,
+        });
       } catch (e) {
-        window.open("about:chromiumextensions", "_blank");
+        try {
+          window.openWebLinkIn("about:chromiumextensions", "tab");
+        } catch (e2) {
+          window.open("about:chromiumextensions", "_blank");
+        }
       }
     });
   },

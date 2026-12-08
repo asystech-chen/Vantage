@@ -356,19 +356,21 @@ index 0000000..1ee7aac
 +</html>
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.js b/browser/base/content/chromium-extensions/chromium-extensions.js
 new file mode 100644
-index 0000000..31855ac
+index 0000000..bd441f3
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.js
-@@ -0,0 +1,1098 @@
+@@ -0,0 +1,1109 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 +
 +"use strict";
 +
-+const { AddonManager } = ChromeUtils.importESModule(
-+  "resource://gre/modules/AddonManager.sys.mjs"
-+);
++const lazy = {};
++ChromeUtils.defineESModuleGetters(lazy, {
++  AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
++});
++
 +const { FileUtils } = ChromeUtils.importESModule(
 +  "resource://gre/modules/FileUtils.sys.mjs"
 +);
@@ -546,7 +548,16 @@ index 0000000..31855ac
 +    setStatus("chromium-ext-status-disabled", "off");
 +    $("signState").textContent = "";
 +  }
-+  renderInstalled();
++  if (enabled) {
++    // AddonManager initialisation can be slow on a large profile; keep it off
++    // the first-paint path so opening this page never appears to hang.
++    const run = () => renderInstalled().catch(reportError);
++    if (typeof requestIdleCallback === "function") {
++      requestIdleCallback(run, { timeout: 1500 });
++    } else {
++      setTimeout(run, 0);
++    }
++  }
 +}
 +
 +/* ---------- modal ---------- */
@@ -603,7 +614,7 @@ index 0000000..31855ac
 +    return;
 +  }
 +  for (const rec of records) {
-+    const addon = await AddonManager.getAddonByID(rec.id).catch(() => null);
++    const addon = await lazy.AddonManager.getAddonByID(rec.id).catch(() => null);
 +    const li = document.createElement("li");
 +    const name = document.createElement("span");
 +    name.className = "name";
@@ -1336,7 +1347,7 @@ index 0000000..31855ac
 +    );
 +    return;
 +  }
-+  const existing = await AddonManager.getAddonByID(current.id);
++  const existing = await lazy.AddonManager.getAddonByID(current.id);
 +  if (existing) {
 +    $("reportNotes").textContent = await l10n(
 +      "chromium-ext-error-conflict",
@@ -1350,7 +1361,7 @@ index 0000000..31855ac
 +  installBtn.textContent = await l10n("chromium-ext-installing");
 +  try {
 +    const xpiPath = await buildXpi();
-+    const install = await AddonManager.getInstallForFile(
++    const install = await lazy.AddonManager.getInstallForFile(
 +      new FileUtils.File(xpiPath)
 +    );
 +    if (!install) {
