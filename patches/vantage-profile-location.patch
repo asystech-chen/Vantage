@@ -1,8 +1,8 @@
 diff --git a/toolkit/profile/nsToolkitProfileService.cpp b/toolkit/profile/nsToolkitProfileService.cpp
-index 3f3359a..e962618 100644
+index 3f3359a..a1ee17e 100644
 --- a/toolkit/profile/nsToolkitProfileService.cpp
 +++ b/toolkit/profile/nsToolkitProfileService.cpp
-@@ -1568,6 +1568,363 @@ nsresult EnsureDirExists(nsIFile* aPath) {
+@@ -1568,6 +1568,357 @@ nsresult EnsureDirExists(nsIFile* aPath) {
    return aPath->Create(nsIFile::DIRECTORY_TYPE, 0700);
  }
  
@@ -253,10 +253,8 @@ index 3f3359a..e962618 100644
 +    nsINIParser parser;
 +    rv = parser.Init(file);
 +    if (NS_FAILED(rv)) {
-+      nsAutoCString nativePath;
-+      file->GetNativePath(nativePath);
 +      printf_stderr("Vantage: cannot parse profile config %s\n",
-+                    nativePath.get());
++                    file->HumanReadablePath().get());
 +      continue;
 +    }
 +
@@ -284,10 +282,8 @@ index 3f3359a..e962618 100644
 +    }
 +
 +    if (NS_FAILED(rv) || !rootDir) {
-+      nsAutoCString nativePath;
-+      file->GetNativePath(nativePath);
 +      printf_stderr("Vantage: invalid profile path in %s\n",
-+                    nativePath.get());
++                    file->HumanReadablePath().get());
 +      continue;
 +    }
 +
@@ -349,10 +345,8 @@ index 3f3359a..e962618 100644
 +
 +    rv = EnsureDirExists(rootDir);
 +    if (NS_FAILED(rv)) {
-+      nsAutoCString nativePath;
-+      file->GetNativePath(nativePath);
 +      printf_stderr("Vantage: cannot create profile directory from %s\n",
-+                    nativePath.get());
++                    file->HumanReadablePath().get());
 +      continue;
 +    }
 +
@@ -366,7 +360,7 @@ index 3f3359a..e962618 100644
  /**
   * Selects or creates a profile to use based on the profiles database, any
   * environment variables and any command line arguments. Will not create
-@@ -1637,6 +1994,30 @@ nsresult nsToolkitProfileService::SelectStartupProfile(
+@@ -1637,6 +1988,30 @@ nsresult nsToolkitProfileService::SelectStartupProfile(
    PR_SetEnv("SELECTABLE_PROFILE_RESET_PATH=");
    PR_SetEnv("SELECTABLE_PROFILE_RESET_STORE_ID=");
  
@@ -397,7 +391,7 @@ index 3f3359a..e962618 100644
    // Use the profile specified in the environment variables (generally from an
    // app initiated restart).
    nsCOMPtr<nsIFile> lf = GetFileFromEnv("XRE_PROFILE_PATH");
-@@ -1934,6 +2315,31 @@ nsresult nsToolkitProfileService::SelectStartupProfile(
+@@ -1934,6 +2309,31 @@ nsresult nsToolkitProfileService::SelectStartupProfile(
    }
  #endif
  
