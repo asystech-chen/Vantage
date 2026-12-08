@@ -358,3 +358,8 @@ vantage-profile-reset-confirm-action = Restore default
 vantage-profile-target-not-profile = The target folder is not empty and does not look like a Vantage profile folder. Choose an empty folder or an existing profile folder.
 vantage-profile-switch-warning-nonempty = The target folder already contains a profile. Switching uses that existing data directly and <b>will not copy</b> the current profile. Vantage will restart to apply the change.
 vantage-profile-location-warning = Migrating copies the current profile to the new folder. Choosing “switch only” <b>does not copy</b> any data.
+
+vantage-chromium-ext-heading = Chrome extension compatibility
+vantage-chromium-ext-description = Import Chrome extensions (.crx or .zip) as unsigned add-ons. Experimental: compatibility is limited, and enabling it turns off add-on signature checks for the whole browser.
+vantage-chromium-ext-button = Open Chrome extension compatibility…
+vantage-chromium-ext-note = Only install files you trust. Chrome extensions are not reviewed by Mozilla. Turning this off later disables unsigned add-ons installed through it.

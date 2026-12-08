@@ -80,6 +80,9 @@ var gLibrewolfPane = {
     // ---- 工作区：配置文件 + 标签页群组入口 ----
     this.initWorkspace();
 
+    // ---- Chrome 插件兼容（实验功能）----
+    this.initChromiumExtensions();
+
     // ---- 同步服务器：默认 Mozilla，可切换为自建 Firefox Accounts ----
     this.initSyncServer();
 
@@ -1887,6 +1890,20 @@ var gLibrewolfPane = {
         );
       });
     }
+  },
+
+  initChromiumExtensions() {
+    let button = document.getElementById("vantage-chromium-ext-button");
+    if (!button) {
+      return;
+    }
+    button.addEventListener("command", () => {
+      try {
+        window.openWebLinkIn("about:chromiumextensions", "tab");
+      } catch (e) {
+        window.open("about:chromiumextensions", "_blank");
+      }
+    });
   },
 
   isNewerVersion(newVer, oldVer) {

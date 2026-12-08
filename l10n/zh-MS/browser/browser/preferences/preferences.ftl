@@ -3038,3 +3038,8 @@ vantage-profile-reset-confirm-action = 恢复默认
 vantage-profile-target-not-profile = 目标目录非空，且不像 Vantage 配置目录。请选择空目录，或包含已有配置的目录。
 vantage-profile-switch-warning-nonempty = 目标目录已有配置。仅切换会直接使用该目录中的现有数据，<b>不会复制</b>当前配置。继续后将重启 Vantage 生效。
 vantage-profile-location-warning = 迁移会复制当前配置到新目录；选择「仅切换目录」则<b>不会复制</b>任何数据。
+
+vantage-chromium-ext-heading = Chrome 插件兼容
+vantage-chromium-ext-description = 把 Chrome 插件（.crx 或 .zip）导入为未签名扩展。实验功能：兼容范围有限，启用后会关闭整个浏览器的扩展签名校验。
+vantage-chromium-ext-button = 打开 Chrome 插件兼容…
+vantage-chromium-ext-note = 只安装你信任的文件。Chrome 插件未经 Mozilla 审核。之后关闭此功能会禁用通过它安装的未签名扩展。

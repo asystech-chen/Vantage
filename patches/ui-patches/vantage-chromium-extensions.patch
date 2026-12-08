@@ -1,0 +1,1581 @@
+diff --git a/browser/base/content/chromium-extensions/chromium-extensions.css b/browser/base/content/chromium-extensions/chromium-extensions.css
+new file mode 100644
+index 0000000..9689bb5
+--- /dev/null
++++ b/browser/base/content/chromium-extensions/chromium-extensions.css
+@@ -0,0 +1,255 @@
++/* Vantage: Chrome extension compatibility page. */
++
++:root {
++  --bg: #f6f7f9;
++  --surface: #ffffff;
++  --surface-2: #f0f3f7;
++  --text: #1b1f27;
++  --text-2: #5b6473;
++  --border: #dde2ea;
++  --accent: #3b82f6;
++  --accent-hover: #2563eb;
++  --accent-soft: #eef4ff;
++  --danger: #c0362c;
++  --danger-soft: #fdeeed;
++  --warn: #9a6700;
++  --warn-soft: #fff8e1;
++  --ok: #1a7f45;
++  --ok-soft: #e9f7ef;
++  --radius: 12px;
++  --shadow: 0 1px 2px rgba(20, 30, 50, 0.06), 0 8px 24px rgba(20, 30, 50, 0.06);
++}
++
++@media (prefers-color-scheme: dark) {
++  :root {
++    --bg: #171a20;
++    --surface: #20242c;
++    --surface-2: #262b34;
++    --text: #eef1f6;
++    --text-2: #a8b1c0;
++    --border: #363d49;
++    --accent: #6ea8fe;
++    --accent-hover: #8bbaff;
++    --accent-soft: #23324a;
++    --danger: #ff8a80;
++    --danger-soft: #3a2323;
++    --warn: #ffd166;
++    --warn-soft: #3a3320;
++    --ok: #7ee2a8;
++    --ok-soft: #1f3629;
++    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.3);
++  }
++}
++
++* { box-sizing: border-box; }
++
++html, body {
++  margin: 0;
++  padding: 0;
++  background: var(--bg);
++  color: var(--text);
++  font: 14px/1.55 -apple-system, "Segoe UI", "Noto Sans SC", "Microsoft YaHei", sans-serif;
++}
++
++body { min-height: 100vh; }
++
++.app {
++  max-width: 900px;
++  margin: 0 auto;
++  padding: 0 24px 56px;
++}
++
++.topbar {
++  display: flex;
++  align-items: center;
++  gap: 12px;
++  padding: 18px 0 10px;
++}
++
++.brand {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  font-weight: 600;
++  letter-spacing: 0.2px;
++}
++
++.brand img { width: 26px; height: 26px; border-radius: 6px; }
++.brand small {
++  color: var(--text-2);
++  font-weight: 500;
++  padding-left: 8px;
++  border-left: 1px solid var(--border);
++}
++.spacer { flex: 1; }
++
++.pill {
++  font-size: 12px;
++  padding: 4px 10px;
++  border-radius: 999px;
++  border: 1px solid var(--border);
++  color: var(--text-2);
++  background: var(--surface);
++}
++.pill.on {
++  color: var(--ok);
++  border-color: color-mix(in srgb, var(--ok) 40%, var(--border));
++  background: var(--ok-soft);
++}
++.pill.off {
++  color: var(--text-2);
++}
++
++.card {
++  background: var(--surface);
++  border: 1px solid var(--border);
++  border-radius: var(--radius);
++  box-shadow: var(--shadow);
++  padding: 22px 24px;
++  margin-top: 16px;
++}
++
++.hero {
++  background:
++    radial-gradient(1200px 200px at 15% -80px, var(--accent-soft), transparent 70%),
++    var(--surface);
++}
++
++h1 { font-size: 22px; line-height: 1.3; margin: 0 0 8px; }
++h2 { font-size: 16px; margin: 0 0 8px; }
++h3 { font-size: 16px; margin: 0 0 10px; }
++
++.lead { color: var(--text-2); margin: 0 0 16px; }
++
++.warning {
++  background: var(--warn-soft);
++  border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--border));
++  border-radius: 10px;
++  padding: 12px 14px;
++  margin: 0 0 16px;
++  color: var(--text);
++  font-size: 13px;
++}
++.warning strong { display: block; margin-bottom: 6px; color: var(--warn); }
++.warning ul { margin: 0; padding-left: 20px; }
++.warning li { margin: 3px 0; }
++
++.switch-row {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  font-weight: 600;
++  cursor: pointer;
++  user-select: none;
++}
++.switch-row input {
++  width: 18px;
++  height: 18px;
++  accent-color: var(--accent);
++}
++
++.hint { color: var(--text-2); font-size: 12.5px; margin: 8px 0 0; }
++
++.actions {
++  display: flex;
++  gap: 10px;
++  flex-wrap: wrap;
++  margin-top: 16px;
++}
++
++button {
++  font: inherit;
++  border-radius: 8px;
++  border: 1px solid var(--border);
++  background: var(--surface-2);
++  color: var(--text);
++  padding: 8px 16px;
++  cursor: pointer;
++}
++button:hover { background: color-mix(in srgb, var(--surface-2) 70%, var(--border)); }
++button.primary {
++  background: var(--accent);
++  border-color: var(--accent);
++  color: #fff;
++}
++button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
++button.danger {
++  background: var(--danger);
++  border-color: var(--danger);
++  color: #fff;
++}
++button.danger:hover { filter: brightness(1.08); }
++button:disabled { opacity: 0.55; cursor: default; }
++
++.tier {
++  border-radius: 10px;
++  padding: 12px 14px;
++  font-weight: 600;
++  margin: 10px 0 12px;
++  border: 1px solid var(--border);
++}
++.tier.almost { color: var(--ok); background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 40%, var(--border)); }
++.tier.possible { color: var(--warn); background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 40%, var(--border)); }
++.tier.likely { color: var(--danger); background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
++
++.report-list, .installed-list {
++  list-style: none;
++  margin: 0;
++  padding: 0;
++}
++.report-list li {
++  padding: 7px 0;
++  border-top: 1px solid var(--border);
++  display: flex;
++  gap: 8px;
++  align-items: flex-start;
++  font-size: 13px;
++}
++.report-list li:first-child { border-top: none; }
++.report-list .dot {
++  width: 8px;
++  height: 8px;
++  border-radius: 50%;
++  margin-top: 6px;
++  flex: none;
++  background: var(--text-2);
++}
++.report-list .dot.hard { background: var(--danger); }
++.report-list .dot.soft { background: var(--warn); }
++.report-list .dot.note { background: var(--accent); }
++
++.installed-list li {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  padding: 9px 0;
++  border-top: 1px solid var(--border);
++  font-size: 13px;
++}
++.installed-list li:first-child { border-top: none; }
++.installed-list .name { font-weight: 600; }
++.installed-list .meta { color: var(--text-2); }
++.installed-list .state { margin-left: auto; font-size: 12px; color: var(--text-2); }
++
++.modal {
++  position: fixed;
++  inset: 0;
++  background: rgba(10, 14, 22, 0.45);
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  padding: 24px;
++  z-index: 10;
++}
++.modal[hidden] { display: none; }
++.modal-box {
++  background: var(--surface);
++  border: 1px solid var(--border);
++  border-radius: var(--radius);
++  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
++  max-width: 520px;
++  width: 100%;
++  padding: 22px 24px;
++  white-space: pre-line;
++}
++.modal-box p { color: var(--text-2); font-size: 13px; }
+diff --git a/browser/base/content/chromium-extensions/chromium-extensions.html b/browser/base/content/chromium-extensions/chromium-extensions.html
+new file mode 100644
+index 0000000..1ee7aac
+--- /dev/null
++++ b/browser/base/content/chromium-extensions/chromium-extensions.html
+@@ -0,0 +1,89 @@
++<!DOCTYPE html>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<html>
++<head>
++  <meta charset="utf-8">
++  <title data-l10n-id="chromium-ext-window-title"></title>
++  <link rel="localization" href="browser/chromium-extensions.ftl">
++  <link rel="stylesheet" href="chrome://browser/content/chromium-extensions/chromium-extensions.css">
++  <script src="chrome://browser/content/chromium-extensions/chromium-extensions.js" defer></script>
++</head>
++<body>
++
++<div class="app">
++  <header class="topbar">
++    <div class="brand">
++      <img src="chrome://branding/content/icon128.png" alt="">
++      <span data-l10n-id="chromium-ext-brand"></span>
++      <small data-l10n-id="chromium-ext-brand-sub"></small>
++    </div>
++    <div class="spacer"></div>
++    <span id="statusPill" class="pill"></span>
++  </header>
++
++  <main>
++    <section class="card hero">
++      <h1 data-l10n-id="chromium-ext-heading"></h1>
++      <p class="lead" data-l10n-id="chromium-ext-intro"></p>
++
++      <div class="warning">
++        <strong data-l10n-id="chromium-ext-warning-title"></strong>
++        <ul>
++          <li data-l10n-id="chromium-ext-warning-signatures"></li>
++          <li data-l10n-id="chromium-ext-warning-trust"></li>
++          <li data-l10n-id="chromium-ext-warning-experimental"></li>
++          <li data-l10n-id="chromium-ext-warning-disable"></li>
++        </ul>
++      </div>
++
++      <label class="switch-row">
++        <input type="checkbox" id="enableToggle">
++        <span data-l10n-id="chromium-ext-enable"></span>
++      </label>
++      <p id="signState" class="hint"></p>
++    </section>
++
++    <section class="card" id="importCard" hidden>
++      <h2 data-l10n-id="chromium-ext-import-heading"></h2>
++      <p data-l10n-id="chromium-ext-import-desc"></p>
++      <div class="actions">
++        <button id="pickBtn" class="primary" data-l10n-id="chromium-ext-pick"></button>
++      </div>
++      <input type="file" id="fileInput" accept=".crx,.zip,application/x-chrome-extension,application/zip" hidden>
++    </section>
++
++    <section class="card" id="reportCard" hidden>
++      <h2 id="reportName"></h2>
++      <p id="reportMeta" class="hint"></p>
++      <div id="reportTier" class="tier"></div>
++      <ul id="reportList" class="report-list"></ul>
++      <p id="reportNotes" class="hint"></p>
++      <div class="actions">
++        <button id="installBtn" class="primary" data-l10n-id="chromium-ext-install"></button>
++        <button id="cancelBtn" data-l10n-id="chromium-ext-cancel"></button>
++      </div>
++    </section>
++
++    <section class="card" id="installedCard" hidden>
++      <h2 data-l10n-id="chromium-ext-installed-heading"></h2>
++      <p class="hint" data-l10n-id="chromium-ext-installed-desc"></p>
++      <ul id="installedList" class="installed-list"></ul>
++    </section>
++  </main>
++</div>
++
++<div id="modal" class="modal" hidden>
++  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
++    <h3 id="modalTitle"></h3>
++    <p id="modalBody"></p>
++    <div class="actions">
++      <button id="modalCancel"></button>
++      <button id="modalOk" class="danger"></button>
++    </div>
++  </div>
++</div>
++
++</body>
++</html>
+diff --git a/browser/base/content/chromium-extensions/chromium-extensions.js b/browser/base/content/chromium-extensions/chromium-extensions.js
+new file mode 100644
+index 0000000..31855ac
+--- /dev/null
++++ b/browser/base/content/chromium-extensions/chromium-extensions.js
+@@ -0,0 +1,1098 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++"use strict";
++
++const { AddonManager } = ChromeUtils.importESModule(
++  "resource://gre/modules/AddonManager.sys.mjs"
++);
++const { FileUtils } = ChromeUtils.importESModule(
++  "resource://gre/modules/FileUtils.sys.mjs"
++);
++
++const PREF = {
++  enabled: "vantage.chromiumCompat.enabled",
++  prevSigning: "vantage.chromiumCompat.prevSignaturesRequired",
++  installed: "vantage.chromiumCompat.installed",
++  signatures: "xpinstall.signatures.required",
++};
++
++// Namespaces implemented by Firefox 153's WebExtensions layer.
++const SUPPORTED_NAMESPACES = new Set([
++  "action",
++  "alarms",
++  "bookmarks",
++  "browserAction",
++  "browsingData",
++  "captivePortal",
++  "clipboard",
++  "commands",
++  "contentScripts",
++  "contextMenus",
++  "contextualIdentities",
++  "cookies",
++  "declarativeNetRequest",
++  "devtools",
++  "dns",
++  "downloads",
++  "extension",
++  "find",
++  "history",
++  "i18n",
++  "identity",
++  "idle",
++  "management",
++  "menus",
++  "notifications",
++  "omnibox",
++  "pageAction",
++  "permissions",
++  "pkcs11",
++  "privacy",
++  "proxy",
++  "runtime",
++  "scripting",
++  "search",
++  "sessions",
++  "sidebarAction",
++  "storage",
++  "tabGroups",
++  "tabs",
++  "theme",
++  "topSites",
++  "userScripts",
++  "webNavigation",
++  "webRequest",
++  "windows",
++]);
++
++const HARD_NAMESPACES = new Set([
++  "certificateProvider",
++  "contentSettings",
++  "debugger",
++  "declarativeContent",
++  "desktopCapture",
++  "documentScan",
++  "enterprise",
++  "fileSystem",
++  "gcm",
++  "instanceID",
++  "loginState",
++  "mdns",
++  "offscreen",
++  "platformKeys",
++  "printerProvider",
++  "readingList",
++  "scriptBadge",
++  "system",
++  "tabCapture",
++  "ttsEngine",
++  "wallpaper",
++  "webAuthenticationProxy",
++  "webstore",
++]);
++
++const SOFT_NAMESPACES = new Set([
++  "declarativeNetRequest",
++  "identity",
++  "sessions",
++  "sidePanel",
++  "userScripts",
++]);
++
++// Not APIs: matches like "chrome.google.com" in URLs.
++const IGNORED_NAMESPACES = new Set(["google", "www"]);
++
++const HARD_MEMBERS = new Set(["identity.getAuthToken"]);
++
++const HARD_PERMISSIONS = new Set([
++  "debugger",
++  "desktopCapture",
++  "fileSystem",
++  "gcm",
++  "instanceID",
++  "nativeMessaging",
++  "offscreen",
++  "printerProvider",
++  "tabCapture",
++  "webAuthenticationProxy",
++]);
++
++const SOFT_PERMISSIONS = new Set([
++  "declarativeContent",
++  "declarativeNetRequest",
++  "identity",
++  "sidePanel",
++]);
++
++const SHIM_FILE = "_vantage_compat.js";
++const MAX_TOTAL_BYTES = 256 * 1024 * 1024;
++const MAX_ENTRIES = 20000;
++const MAX_SCAN_FILE_BYTES = 4 * 1024 * 1024;
++
++let current = null;
++
++function $(id) {
++  return document.getElementById(id);
++}
++
++async function l10n(id, args) {
++  return document.l10n.formatValue(id, args);
++}
++
++function reportError(err) {
++  console.error(err);
++  return (err && err.message) || String(err);
++}
++
++async function setStatus(key, kind) {
++  const pill = $("statusPill");
++  pill.textContent = await l10n(key);
++  pill.className = "pill" + (kind ? " " + kind : "");
++}
++
++function relativeTo(dir, file) {
++  const dirParts = PathUtils.split(dir);
++  const fileParts = PathUtils.split(file);
++  return fileParts.slice(dirParts.length).join("/");
++}
++
++/* ---------- prefs / toggle ---------- */
++
++function isEnabled() {
++  return Services.prefs.getBoolPref(PREF.enabled, false);
++}
++
++function refreshState() {
++  const enabled = isEnabled();
++  $("enableToggle").checked = enabled;
++  $("importCard").hidden = !enabled;
++  $("installedCard").hidden = !enabled;
++  if (enabled) {
++    const signing = Services.prefs.getBoolPref(PREF.signatures, true);
++    setStatus(
++      signing ? "chromium-ext-status-sign-on" : "chromium-ext-status-enabled",
++      signing ? "off" : "on"
++    );
++    $("signState").setAttribute(
++      "data-l10n-id",
++      signing ? "chromium-ext-sign-on" : "chromium-ext-sign-off"
++    );
++    document.l10n.translateElements([$("signState")]);
++  } else {
++    setStatus("chromium-ext-status-disabled", "off");
++    $("signState").textContent = "";
++  }
++  renderInstalled();
++}
++
++/* ---------- modal ---------- */
++
++let modalResolve = null;
++
++function showModal({ title, body, ok, cancel, danger = true }) {
++  $("modalTitle").textContent = title;
++  $("modalBody").textContent = body;
++  $("modalOk").textContent = ok;
++  $("modalCancel").textContent = cancel;
++  $("modalOk").className = danger ? "danger" : "primary";
++  $("modal").hidden = false;
++  $("modalOk").focus();
++  return new Promise(resolve => {
++    modalResolve = resolve;
++  });
++}
++
++function closeModal(result) {
++  $("modal").hidden = true;
++  if (modalResolve) {
++    const resolve = modalResolve;
++    modalResolve = null;
++    resolve(result);
++  }
++}
++
++/* ---------- installed list ---------- */
++
++function readInstalledRecords() {
++  try {
++    const raw = Services.prefs.getStringPref(PREF.installed, "[]");
++    const list = JSON.parse(raw);
++    return Array.isArray(list) ? list : [];
++  } catch (e) {
++    return [];
++  }
++}
++
++function writeInstalledRecords(list) {
++  Services.prefs.setStringPref(PREF.installed, JSON.stringify(list));
++}
++
++async function renderInstalled() {
++  const list = $("installedList");
++  list.textContent = "";
++  const records = readInstalledRecords();
++  if (!records.length) {
++    const li = document.createElement("li");
++    li.className = "meta";
++    li.textContent = await l10n("chromium-ext-installed-empty");
++    list.appendChild(li);
++    return;
++  }
++  for (const rec of records) {
++    const addon = await AddonManager.getAddonByID(rec.id).catch(() => null);
++    const li = document.createElement("li");
++    const name = document.createElement("span");
++    name.className = "name";
++    name.textContent = (addon && addon.name) || rec.name;
++    const meta = document.createElement("span");
++    meta.className = "meta";
++    meta.textContent = (addon && addon.version) || rec.version || "";
++    const state = document.createElement("span");
++    state.className = "state";
++    state.textContent = addon
++      ? addon.userDisabled
++        ? "已禁用"
++        : "已启用"
++      : "已卸载";
++    li.append(name, meta, state);
++    list.appendChild(li);
++  }
++}
++
++/* ---------- file import ---------- */
++
++async function pickFile() {
++  $("fileInput").value = "";
++  $("fileInput").click();
++}
++
++async function onFilePicked() {
++  const file = $("fileInput").files[0];
++  if (!file) {
++    return;
++  }
++  await handleFile(file);
++}
++
++function readVarint(buf, pos) {
++  let value = 0;
++  let shift = 0;
++  while (pos < buf.length) {
++    const byte = buf[pos++];
++    value |= (byte & 0x7f) << shift;
++    if (!(byte & 0x80)) {
++      return [value >>> 0, pos];
++    }
++    shift += 7;
++    if (shift > 35) {
++      break;
++    }
++  }
++  throw new Error("Invalid protobuf varint");
++}
++
++// Extract the 16-byte crx_id from a CRX3 header's SignedData message.
++function readCrx3Id(header) {
++  let pos = 0;
++  while (pos < header.length) {
++    const [tag, next] = readVarint(header, pos);
++    pos = next;
++    const field = tag >>> 3;
++    const wire = tag & 7;
++    if (wire === 0) {
++      [, pos] = readVarint(header, pos);
++      continue;
++    }
++    if (wire !== 2) {
++      return null;
++    }
++    const [len, dataPos] = readVarint(header, pos);
++    pos = dataPos;
++    const data = header.subarray(pos, pos + len);
++    pos += len;
++    if (field !== 10000) {
++      continue;
++    }
++    // SignedData: field 1 is crx_id (bytes).
++    let q = 0;
++    while (q < data.length) {
++      const [tag2, next2] = readVarint(data, q);
++      q = next2;
++      const field2 = tag2 >>> 3;
++      const wire2 = tag2 & 7;
++      if (wire2 === 0) {
++        [, q] = readVarint(data, q);
++        continue;
++      }
++      if (wire2 !== 2) {
++        break;
++      }
++      const [len2, dataPos2] = readVarint(data, q);
++      q = dataPos2;
++      const value = data.subarray(q, q + len2);
++      q += len2;
++      if (field2 === 1 && value.length === 16) {
++        return value;
++      }
++    }
++  }
++  return null;
++}
++
++function getZipInfo(bytes) {
++  if (
++    bytes.length >= 16 &&
++    bytes[0] === 0x43 &&
++    bytes[1] === 0x72 &&
++    bytes[2] === 0x32 &&
++    bytes[3] === 0x34
++  ) {
++    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
++    const version = dv.getUint32(4, true);
++    if (version === 3) {
++      const headerSize = dv.getUint32(8, true);
++      const header = bytes.subarray(12, 12 + headerSize);
++      return { offset: 12 + headerSize, crxId: readCrx3Id(header) };
++    }
++    if (version === 2) {
++      const pubKeySize = dv.getUint32(8, true);
++      const sigSize = dv.getUint32(12, true);
++      return { offset: 16 + pubKeySize + sigSize, crxId: null };
++    }
++    throw new Error("不支持的 CRX 版本");
++  }
++  if (bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b) {
++    return { offset: 0, crxId: null };
++  }
++  throw new Error("不是 CRX 或 ZIP 文件");
++}
++
++function safeEntryName(name) {
++  if (!name || name.length > 512) {
++    return false;
++  }
++  if (
++    name.startsWith("/") ||
++    name.includes("\\") ||
++    name.includes("\0") ||
++    /^[A-Za-z]:/.test(name)
++  ) {
++    return false;
++  }
++  return !name.split("/").some(part => part === "..");
++}
++
++function bytesToChromeId(bytes) {
++  const hex = Array.from(bytes)
++    .map(b => b.toString(16).padStart(2, "0"))
++    .join("")
++    .slice(0, 32);
++  if (hex.length < 32) {
++    return null;
++  }
++  return Array.from(hex)
++    .map(ch => String.fromCharCode(97 + parseInt(ch, 16)))
++    .join("");
++}
++
++async function sha256Hex(text) {
++  const data = new TextEncoder().encode(text);
++  const digest = await crypto.subtle.digest("SHA-256", data);
++  return bytesToChromeId(new Uint8Array(digest));
++}
++
++async function resolveMessage(name, dir) {
++  const match = /^__MSG_(.+)__$/.exec(name || "");
++  if (!match) {
++    return name;
++  }
++  const key = match[1].toLowerCase();
++  const locale = current?.defaultLocale || "en";
++  for (const candidate of [locale, "en", "en_US"]) {
++    const path = PathUtils.join(
++      dir,
++      "_locales",
++      candidate,
++      "messages.json"
++    );
++    if (await IOUtils.exists(path)) {
++      try {
++        const messages = await IOUtils.readJSON(path);
++        for (const [id, value] of Object.entries(messages)) {
++          if (id.toLowerCase() === key && value?.message) {
++            return value.message;
++          }
++        }
++      } catch (e) {
++        // ignore broken locales
++      }
++    }
++  }
++  return name;
++}
++
++async function extractZip(zipPath, workDir) {
++  const zipFile = new FileUtils.File(zipPath);
++  const reader = Cc["@mozilla.org/libjar/zip-reader;1"].createInstance(
++    Ci.nsIZipReader
++  );
++  reader.open(zipFile);
++  try {
++    let total = 0;
++    const names = [...reader.findEntries("*")];
++    if (names.length > MAX_ENTRIES) {
++      throw new Error("压缩包文件数量过多");
++    }
++    for (const name of names) {
++      if (!safeEntryName(name)) {
++        throw new Error("压缩包包含不安全的路径：" + name);
++      }
++      const entry = reader.getEntry(name);
++      total += entry.realSize;
++      if (total > MAX_TOTAL_BYTES) {
++        throw new Error("压缩包解压后体积过大");
++      }
++      if (name.endsWith("/")) {
++        continue;
++      }
++      const target = new FileUtils.File(PathUtils.join(workDir, name));
++      await IOUtils.makeDirectory(PathUtils.parent(target.path), {
++        createAncestors: true,
++      });
++      reader.extract(name, target);
++    }
++  } finally {
++    reader.close();
++  }
++}
++
++async function listFiles(dir, out = []) {
++  for (const child of await IOUtils.getChildren(dir)) {
++    const info = await IOUtils.stat(child);
++    if (info.type === "directory") {
++      await listFiles(child, out);
++    } else {
++      out.push(child);
++    }
++  }
++  return out;
++}
++
++function normalizeVersion(version) {
++  const parts = String(version || "1.0")
++    .split(".")
++    .map(part => {
++      const match = /^\d+/.exec(part.trim());
++      return match ? match[0] : "0";
++    })
++    .slice(0, 4);
++  while (parts.length < 2) {
++    parts.push("0");
++  }
++  return parts.join(".");
++}
++
++async function resolveExtensionId(manifest, dir, crxId) {
++  const geckoId = manifest.browser_specific_settings?.gecko?.id;
++  if (geckoId) {
++    return geckoId;
++  }
++  if (crxId) {
++    const chromeId = bytesToChromeId(crxId);
++    if (chromeId) {
++      return `chrome-${chromeId}@vantage.local`;
++    }
++  }
++  if (typeof manifest.key === "string") {
++    try {
++      const chromeId = await sha256Hex(manifest.key);
++      if (chromeId) {
++        return `chrome-${chromeId}@vantage.local`;
++      }
++    } catch (e) {
++      // fall through
++    }
++  }
++  const nameKey = `${manifest.name || "extension"}|${manifest.author || ""}`;
++  const chromeId = await sha256Hex(nameKey);
++  return `chrome-${chromeId}@vantage.local`;
++}
++
++function shimSource() {
++  return `/* Injected by Vantage Chrome extension compatibility. */
++(() => {
++  const g = globalThis;
++  try {
++    if (typeof g.importScripts !== "function" && g.document) {
++      g.importScripts = (...urls) => {
++        for (const url of urls) {
++          const script = g.document.createElement("script");
++          script.src = url;
++          g.document.head.appendChild(script);
++        }
++      };
++    }
++  } catch (e) {}
++  try {
++    const chromeObj = g.chrome || (g.chrome = {});
++    if (!chromeObj.sidePanel && g.browser && g.browser.sidebarAction) {
++      chromeObj.sidePanel = {
++        open: async () => { await g.browser.sidebarAction.open(); },
++        close: async () => { await g.browser.sidebarAction.close(); },
++        setPanel: async options => {
++          await g.browser.sidebarAction.setPanel({ panel: options?.path || "" });
++        },
++        setOptions: async () => {},
++        getOptions: async () => ({}),
++      };
++    }
++  } catch (e) {}
++})();
++`;
++}
++
++async function rewriteManifest(manifest, dir, crxId, report) {
++  manifest.browser_specific_settings = manifest.browser_specific_settings || {};
++  manifest.browser_specific_settings.gecko =
++    manifest.browser_specific_settings.gecko || {};
++  manifest.browser_specific_settings.gecko.id = await resolveExtensionId(
++    manifest,
++    dir,
++    crxId
++  );
++  manifest.browser_specific_settings.gecko.strict_min_version = "120.0";
++
++  if (typeof manifest.version === "string") {
++    const normalized = normalizeVersion(manifest.version);
++    if (normalized !== manifest.version) {
++      manifest.version = normalized;
++      report.notes.push({ key: "chromium-ext-note-version" });
++    }
++  }
++
++  const background = manifest.background || {};
++  let needsShim = false;
++
++  if (background.service_worker) {
++    if (!background.scripts) {
++      background.scripts = [];
++    }
++    background.scripts.unshift(background.service_worker);
++    delete background.service_worker;
++    report.notes.push({ key: "chromium-ext-note-sw" });
++    needsShim = true;
++  }
++
++  if (manifest.side_panel) {
++    if (!manifest.sidebar_action) {
++      manifest.sidebar_action = {
++        default_panel: manifest.side_panel.default_path,
++        default_title: manifest.name,
++        default_icon:
++          manifest.side_panel.default_icon ||
++          manifest.action?.default_icon ||
++          manifest.icons,
++      };
++    }
++    delete manifest.side_panel;
++    addItem(report, "soft", "chromium-ext-item-sidepanel", {});
++    report.soft.push("sidePanel");
++    needsShim = true;
++  }
++
++  if (needsShim && Array.isArray(background.scripts)) {
++    if (!background.scripts.includes(SHIM_FILE)) {
++      background.scripts.unshift(SHIM_FILE);
++    }
++  } else if (needsShim && background.page) {
++    const pagePath = PathUtils.join(dir, background.page);
++    if (await IOUtils.exists(pagePath)) {
++      let html = await IOUtils.readUTF8(pagePath);
++      html = html.replace(
++        /<head[^>]*>/i,
++        match => `${match}\n<script src="${SHIM_FILE}"></script>`
++      );
++      await IOUtils.writeUTF8(pagePath, html);
++    }
++  }
++
++  if (Object.keys(background).length) {
++    manifest.background = background;
++  } else {
++    delete manifest.background;
++  }
++
++  for (const listName of ["permissions", "optional_permissions"]) {
++    if (Array.isArray(manifest[listName])) {
++      manifest[listName] = manifest[listName].filter(
++        permission =>
++          !(
++            HARD_PERMISSIONS.has(permission) ||
++            permission.startsWith("system.") ||
++            permission.startsWith("enterprise.")
++          )
++      );
++    }
++  }
++
++  for (const key of [
++    "minimum_chrome_version",
++    "update_url",
++    "oauth2",
++    "offline_enabled",
++    "requirements",
++    "nacl_modules",
++    "file_browser_handlers",
++    "input_components",
++    "key",
++  ]) {
++    delete manifest[key];
++  }
++
++  if (manifest.content_security_policy?.sandbox) {
++    delete manifest.content_security_policy.sandbox;
++  }
++
++  return needsShim;
++}
++
++function addItem(report, kind, key, args) {
++  report.items.push({ kind, key, args });
++}
++
++async function scanExtension(dir, manifest, report) {
++  const permissions = [
++    ...(manifest.permissions || []),
++    ...(manifest.optional_permissions || []),
++  ].filter(permission => !permission.includes("://") && !permission.includes("*"));
++
++  for (const permission of permissions) {
++    if (
++      HARD_PERMISSIONS.has(permission) ||
++      permission.startsWith("system.") ||
++      permission.startsWith("enterprise.")
++    ) {
++      addItem(report, "hard", "chromium-ext-item-permission-hard", {
++        permission,
++      });
++      report.hard.push(permission);
++    } else if (SOFT_PERMISSIONS.has(permission)) {
++      addItem(report, "soft", "chromium-ext-item-permission-soft", {
++        permission,
++      });
++      report.soft.push(permission);
++    }
++  }
++
++  const files = await listFiles(dir);
++  const namespaceHits = new Map();
++  let scanned = 0;
++  for (const file of files) {
++    if (!/\.(js|mjs)$/i.test(file)) {
++      continue;
++    }
++    const info = await IOUtils.stat(file);
++    if (info.size > MAX_SCAN_FILE_BYTES || scanned > 160) {
++      continue;
++    }
++    scanned++;
++    let text;
++    try {
++      text = await IOUtils.readUTF8(file);
++    } catch (e) {
++      continue;
++    }
++    if (/\bimportScripts\s*\(/.test(text) && !report.notes.some(n => n.key === "chromium-ext-note-importscripts")) {
++      addItem(report, "soft", "chromium-ext-item-importscripts", {});
++      report.soft.push("importScripts");
++    }
++    if (
++      /\bself\.skipWaiting\s*\(|\bclients\.claim\s*\(/.test(text) &&
++      !report.notes.some(n => n.key === "chromium-ext-note-sw-lifecycle")
++    ) {
++      addItem(report, "soft", "chromium-ext-item-sw-lifecycle", {});
++      report.soft.push("service worker lifecycle");
++    }
++    const re = /\bchrome\s*\.\s*([A-Za-z_$][\w$]*)\s*\.\s*([A-Za-z_$][\w$]*)/g;
++    let match;
++    while ((match = re.exec(text))) {
++      const ns = match[1];
++      const member = `${ns}.${match[2]}`;
++      if (!namespaceHits.has(ns)) {
++        namespaceHits.set(ns, new Set());
++      }
++      namespaceHits.get(ns).add(member);
++    }
++  }
++
++  for (const [ns, members] of namespaceHits) {
++    if (IGNORED_NAMESPACES.has(ns)) {
++      continue;
++    }
++    if (HARD_NAMESPACES.has(ns)) {
++      addItem(report, "hard", "chromium-ext-item-api-hard", { api: ns });
++      report.hard.push(ns);
++      continue;
++    }
++    for (const member of members) {
++      if (HARD_MEMBERS.has(member)) {
++        addItem(report, "hard", "chromium-ext-item-api-hard", {
++          api: member,
++        });
++        report.hard.push(member);
++      }
++    }
++    if (SOFT_NAMESPACES.has(ns) && !HARD_NAMESPACES.has(ns)) {
++      const onlyHardMember = [...members].every(member =>
++        HARD_MEMBERS.has(member)
++      );
++      if (!onlyHardMember) {
++        addItem(report, "soft", "chromium-ext-item-api-soft", { api: ns });
++        report.soft.push(ns);
++      }
++      continue;
++    }
++    if (!SUPPORTED_NAMESPACES.has(ns) && !HARD_NAMESPACES.has(ns)) {
++      addItem(report, "soft", "chromium-ext-item-api-unknown", { api: ns });
++      report.soft.push(ns);
++    }
++  }
++}
++
++async function handleFile(file) {
++  $("reportCard").hidden = true;
++  if (!isEnabled()) {
++    return;
++  }
++  await cleanupWorkDir();
++  current = null;
++  await setStatus("chromium-ext-status-parsing", "off");
++  const stamp = Date.now();
++  const workDir = PathUtils.join(
++    PathUtils.tempDir,
++    `vantage-chrome-ext-${stamp}`
++  );
++  const zipPath = PathUtils.join(workDir, "package.zip");
++  const outDir = PathUtils.join(workDir, "unpacked");
++  let report;
++  try {
++    const bytes = new Uint8Array(await file.arrayBuffer());
++    const { offset, crxId } = getZipInfo(bytes);
++    await IOUtils.makeDirectory(outDir, { createAncestors: true });
++    await IOUtils.write(zipPath, bytes.subarray(offset));
++    await extractZip(zipPath, outDir);
++
++    const manifestPath = PathUtils.join(outDir, "manifest.json");
++    if (!(await IOUtils.exists(manifestPath))) {
++      throw new Error("没有找到 manifest.json");
++    }
++    const manifest = await IOUtils.readJSON(manifestPath);
++    if (![2, 3].includes(manifest.manifest_version)) {
++      throw new Error("不支持的 manifest_version：" + manifest.manifest_version);
++    }
++
++    report = { hard: [], soft: [], notes: [], items: [] };
++    current = {
++      workDir,
++      outDir,
++      zipPath,
++      manifest,
++      crxId,
++      manifestPath,
++      report,
++      defaultLocale: manifest.default_locale,
++      sourceName: file.name,
++    };
++
++    await scanExtension(outDir, manifest, report);
++    const needsShim = await rewriteManifest(manifest, outDir, crxId, report);
++    if (needsShim) {
++      await IOUtils.writeUTF8(
++        PathUtils.join(outDir, SHIM_FILE),
++        shimSource()
++      );
++    }
++    await IOUtils.writeJSON(manifestPath, manifest);
++
++    current.id = manifest.browser_specific_settings.gecko.id;
++    current.name =
++      (await resolveMessage(manifest.name, outDir)) || file.name;
++    current.version = manifest.version || "0";
++    current.tier = report.hard.length
++      ? "likely"
++      : report.soft.length
++        ? "possible"
++        : "almost";
++
++    await renderReport();
++    await setStatus("chromium-ext-status-analyzed", "off");
++  } catch (err) {
++    await setStatus("chromium-ext-status-failed", "off");
++    current = null;
++    try {
++      await IOUtils.remove(workDir, { recursive: true });
++    } catch (e) {
++      // best effort
++    }
++    await renderFailure(reportError(err));
++  }
++}
++
++async function renderReport() {
++  const report = current.report;
++  $("reportCard").hidden = false;
++  $("reportName").textContent = `${current.name} ${current.version}`;
++  $("reportMeta").textContent = current.sourceName;
++
++  const tier = $("reportTier");
++  tier.className = "tier " + current.tier;
++  tier.textContent = await l10n(
++    current.tier === "almost"
++      ? "chromium-ext-tier-almost"
++      : current.tier === "possible"
++        ? "chromium-ext-tier-possible"
++        : "chromium-ext-tier-likely"
++  );
++
++  const list = $("reportList");
++  list.textContent = "";
++  for (const item of report.items) {
++    const li = document.createElement("li");
++    const dot = document.createElement("span");
++    dot.className = "dot " + item.kind;
++    const text = document.createElement("span");
++    text.textContent = await l10n(item.key, item.args);
++    li.append(dot, text);
++    list.appendChild(li);
++  }
++
++  const notes = [];
++  for (const note of report.notes) {
++    notes.push(await l10n(note.key, note.args));
++  }
++  if (current.tier === "almost" && !report.items.length) {
++    notes.unshift(await l10n("chromium-ext-item-clean"));
++  }
++  $("reportNotes").textContent = notes.join(" ");
++
++  const installBtn = $("installBtn");
++  installBtn.hidden = false;
++  installBtn.disabled = false;
++  installBtn.textContent = await l10n(
++    current.tier === "likely"
++      ? "chromium-ext-force-install"
++      : current.tier === "possible"
++        ? "chromium-ext-install-anyway"
++        : "chromium-ext-install"
++  );
++}
++
++async function renderFailure(message) {
++  current = null;
++  $("reportCard").hidden = false;
++  $("reportName").textContent = await l10n("chromium-ext-failed-heading");
++  $("reportMeta").textContent = "";
++  const tier = $("reportTier");
++  tier.className = "tier likely";
++  tier.textContent = await l10n("chromium-ext-tier-refused");
++  const list = $("reportList");
++  list.textContent = "";
++  const li = document.createElement("li");
++  const dot = document.createElement("span");
++  dot.className = "dot hard";
++  const text = document.createElement("span");
++  text.textContent = message;
++  li.append(dot, text);
++  list.appendChild(li);
++  $("reportNotes").textContent = "";
++  $("installBtn").hidden = true;
++}
++
++/* ---------- install ---------- */
++
++async function confirmInstall() {
++  if (!current) {
++    return false;
++  }
++  if (current.tier === "possible") {
++    return showModal({
++      title: await l10n("chromium-ext-confirm-possible-title"),
++      body: await l10n("chromium-ext-confirm-possible-body"),
++      ok: await l10n("chromium-ext-install-anyway"),
++      cancel: await l10n("chromium-ext-cancel"),
++    });
++  }
++  if (current.tier === "likely") {
++    return showModal({
++      title: await l10n("chromium-ext-confirm-likely-title"),
++      body: await l10n("chromium-ext-confirm-likely-body"),
++      ok: await l10n("chromium-ext-force-install"),
++      cancel: await l10n("chromium-ext-cancel"),
++    });
++  }
++  return true;
++}
++
++async function buildXpi() {
++  const xpiPath = PathUtils.join(
++    current.workDir,
++    `${current.id.replace(/[^\w.-]+/g, "_")}-${current.version}.xpi`
++  );
++  const xpiFile = new FileUtils.File(xpiPath);
++  const writer = Cc["@mozilla.org/zipwriter;1"].createInstance(
++    Ci.nsIZipWriter
++  );
++  writer.open(xpiFile, 0x02 | 0x08 | 0x20);
++  try {
++    for (const file of await listFiles(current.outDir)) {
++      const rel = relativeTo(current.outDir, file);
++      writer.addEntryFile(
++        rel,
++        Ci.nsIZipWriter.COMPRESSION_DEFAULT,
++        new FileUtils.File(file),
++        false
++      );
++    }
++  } finally {
++    writer.close();
++  }
++  return xpiPath;
++}
++
++async function installCurrent() {
++  if (!current) {
++    return;
++  }
++  if (!(await confirmInstall())) {
++    return;
++  }
++  if (Services.prefs.getBoolPref(PREF.signatures, true)) {
++    $("reportNotes").textContent = await l10n(
++      "chromium-ext-error-signatures-on"
++    );
++    return;
++  }
++  const existing = await AddonManager.getAddonByID(current.id);
++  if (existing) {
++    $("reportNotes").textContent = await l10n(
++      "chromium-ext-error-conflict",
++      { version: existing.version }
++    );
++    return;
++  }
++
++  const installBtn = $("installBtn");
++  installBtn.disabled = true;
++  installBtn.textContent = await l10n("chromium-ext-installing");
++  try {
++    const xpiPath = await buildXpi();
++    const install = await AddonManager.getInstallForFile(
++      new FileUtils.File(xpiPath)
++    );
++    if (!install) {
++      throw new Error("AddonManager 拒绝了这个安装包");
++    }
++    await install.install();
++    const records = readInstalledRecords().filter(rec => rec.id !== current.id);
++    records.push({
++      id: current.id,
++      name: current.name,
++      version: current.version,
++      source: current.sourceName,
++      time: Date.now(),
++    });
++    writeInstalledRecords(records);
++    $("reportNotes").textContent = await l10n("chromium-ext-installed-ok", {
++      name: current.name,
++    });
++    installBtn.hidden = true;
++    await renderInstalled();
++  } catch (err) {
++    $("reportNotes").textContent = await l10n("chromium-ext-error-install", {
++      error: reportError(err),
++    });
++    installBtn.disabled = false;
++    await renderReport();
++  }
++}
++
++async function cleanupWorkDir() {
++  if (!current?.workDir) {
++    return;
++  }
++  try {
++    await IOUtils.remove(current.workDir, { recursive: true });
++  } catch (e) {
++    // best effort
++  }
++}
++
++/* ---------- toggle handling ---------- */
++
++async function toggleFeature(enabled) {
++  if (enabled) {
++    const ok = await showModal({
++      title: await l10n("chromium-ext-enable-confirm-title"),
++      body: await l10n("chromium-ext-enable-confirm-body"),
++      ok: await l10n("chromium-ext-enable-confirm-ok"),
++      cancel: await l10n("chromium-ext-cancel"),
++    });
++    if (!ok) {
++      refreshState();
++      return;
++    }
++    Services.prefs.setBoolPref(
++      PREF.prevSigning,
++      Services.prefs.getBoolPref(PREF.signatures, true)
++    );
++    Services.prefs.setBoolPref(PREF.signatures, false);
++    Services.prefs.setBoolPref(PREF.enabled, true);
++  } else {
++    const records = readInstalledRecords();
++    const ok = await showModal({
++      title: await l10n("chromium-ext-disable-confirm-title"),
++      body: await l10n("chromium-ext-disable-confirm-body", {
++        count: records.length,
++      }),
++      ok: await l10n("chromium-ext-disable-confirm-ok"),
++      cancel: await l10n("chromium-ext-cancel"),
++    });
++    if (!ok) {
++      refreshState();
++      return;
++    }
++    Services.prefs.setBoolPref(PREF.enabled, false);
++    const prev = Services.prefs.getBoolPref(PREF.prevSigning, true);
++    Services.prefs.setBoolPref(PREF.signatures, prev);
++  }
++  refreshState();
++}
++
++/* ---------- init ---------- */
++
++function init() {
++  $("enableToggle").addEventListener("change", event => {
++    toggleFeature(event.target.checked);
++  });
++  $("pickBtn").addEventListener("click", pickFile);
++  $("fileInput").addEventListener("change", onFilePicked);
++  $("installBtn").addEventListener("click", installCurrent);
++  $("cancelBtn").addEventListener("click", async () => {
++    $("reportCard").hidden = true;
++    await cleanupWorkDir();
++    current = null;
++  });
++  $("modalOk").addEventListener("click", () => closeModal(true));
++  $("modalCancel").addEventListener("click", () => closeModal(false));
++  $("modal").addEventListener("keydown", event => {
++    if (event.key === "Escape") {
++      closeModal(false);
++    }
++  });
++  window.addEventListener("unload", cleanupWorkDir);
++  refreshState();
++}
++
++document.addEventListener("DOMContentLoaded", init);
+diff --git a/browser/base/jar.mn b/browser/base/jar.mn
+index 5732b39..2ff6f48 100644
+--- a/browser/base/jar.mn
++++ b/browser/base/jar.mn
+@@ -75,6 +75,9 @@ browser.jar:
+         content/browser/onboarding/onboarding.html         (content/onboarding/onboarding.html)
+         content/browser/onboarding/onboarding.css          (content/onboarding/onboarding.css)
+         content/browser/onboarding/onboarding.js           (content/onboarding/onboarding.js)
++        content/browser/chromium-extensions/chromium-extensions.html (content/chromium-extensions/chromium-extensions.html)
++        content/browser/chromium-extensions/chromium-extensions.css  (content/chromium-extensions/chromium-extensions.css)
++        content/browser/chromium-extensions/chromium-extensions.js   (content/chromium-extensions/chromium-extensions.js)
+         content/browser/safeMode.css                        (content/safeMode.css)
+         content/browser/safeMode.js                         (content/safeMode.js)
+         content/browser/safeMode.xhtml                      (content/safeMode.xhtml)
+diff --git a/browser/components/about/AboutRedirector.cpp b/browser/components/about/AboutRedirector.cpp
+index a1b5e79..aec8f03 100644
+--- a/browser/components/about/AboutRedirector.cpp
++++ b/browser/components/about/AboutRedirector.cpp
+@@ -84,6 +84,10 @@ static const RedirEntry kRedirMap[] = {
+     {"onboarding", "chrome://browser/content/onboarding/onboarding.html",
+      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI |
+          nsIAboutModule::HIDE_FROM_ABOUTABOUT},
++    {"chromiumextensions",
++     "chrome://browser/content/chromium-extensions/chromium-extensions.html",
++     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI |
++         nsIAboutModule::HIDE_FROM_ABOUTABOUT},
+     {"opentabs", "chrome://browser/content/tabbrowser/opentabs.html",
+      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI |
+          nsIAboutModule::HIDE_FROM_ABOUTABOUT},
+diff --git a/browser/components/about/components.conf b/browser/components/about/components.conf
+index 3f484f2..e99527b 100644
+--- a/browser/components/about/components.conf
++++ b/browser/components/about/components.conf
+@@ -15,6 +15,7 @@ pages = [
+     'firefoxview',
+     'messagepreview',
+     'onboarding',
++    'chromiumextensions',
+     'opentabs',
+     'policies',
+     'preferences',
+diff --git a/browser/locales/en-US/browser/chromium-extensions.ftl b/browser/locales/en-US/browser/chromium-extensions.ftl
+new file mode 100644
+index 0000000..acc10bc
+--- /dev/null
++++ b/browser/locales/en-US/browser/chromium-extensions.ftl
+@@ -0,0 +1,74 @@
++# This Source Code Form is subject to the terms of the Mozilla Public
++# License, v. 2.0. If a copy of the MPL was not distributed with this
++# file, You can obtain one at http://mozilla.org/MPL/2.0/.
++
++chromium-ext-window-title = Chrome extension compatibility
++chromium-ext-brand = Vantage
++chromium-ext-brand-sub = Chrome extension compatibility (experimental)
++
++chromium-ext-heading = Chrome extension compatibility
++chromium-ext-intro = Import a Chrome extension (.crx or .zip) and convert it into an unsigned Firefox add-on. This is experimental: only part of the Chrome API surface is available, and many extensions will not work fully.
++chromium-ext-warning-title = Read this before enabling
++chromium-ext-warning-signatures = Enabling this feature turns off add-on signature checks for the whole browser, not just for Chrome extensions.
++chromium-ext-warning-trust = Only install files you trust. Chrome extensions are not reviewed by Mozilla.
++chromium-ext-warning-experimental = Extension compatibility is limited. Some features may silently do nothing or behave differently.
++chromium-ext-warning-disable = If you turn the feature off later, unsigned add-ons installed through it will be disabled.
++chromium-ext-enable = Enable Chrome extension compatibility (experimental)
++chromium-ext-sign-on = Add-on signature checks are still on. Unsigned extensions cannot be installed.
++chromium-ext-sign-off = Add-on signature checks are off. Unsigned converted extensions can be installed.
++
++chromium-ext-import-heading = Import an extension
++chromium-ext-import-desc = Choose a .crx file downloaded from a Chrome extension source, or a .zip of an unpacked extension. Vantage will inspect it before installing.
++chromium-ext-pick = Choose file…
++
++chromium-ext-installed-heading = Converted extensions
++chromium-ext-installed-desc = Manage or remove these in about:addons. They do not update automatically.
++chromium-ext-installed-empty = No extensions have been installed through this feature yet.
++
++chromium-ext-tier-almost = Almost compatible
++chromium-ext-tier-possible = May not be fully compatible
++chromium-ext-tier-likely = Very likely incompatible
++chromium-ext-tier-refused = Cannot be converted
++chromium-ext-item-clean = No Chrome-only APIs were detected in the manifest or scripts.
++chromium-ext-item-permission-hard = Uses a Chrome-only permission: { $permission }
++chromium-ext-item-permission-soft = Uses a permission that is only partly supported: { $permission }
++chromium-ext-item-api-hard = Uses an API Firefox does not provide: { $api }
++chromium-ext-item-api-soft = Uses an API that is only partly supported: { $api }
++chromium-ext-item-api-unknown = Uses an unrecognized API namespace: { $api }
++chromium-ext-item-sidepanel = sidePanel was mapped to the Firefox sidebar; its behavior may differ.
++chromium-ext-note-sw = background.service_worker was converted to a background script.
++chromium-ext-note-version = The extension version was normalized to a Firefox-compatible format.
++
++chromium-ext-install = Install
++chromium-ext-install-anyway = Install anyway
++chromium-ext-force-install = Force install
++chromium-ext-installing = Installing…
++chromium-ext-cancel = Cancel
++chromium-ext-failed-heading = This file cannot be converted
++chromium-ext-installed-ok = Installed { $name }. Manage it in about:addons.
++chromium-ext-error-signatures-on = Add-on signature checks are still on. Turn the feature off and on again, or set xpinstall.signatures.required to false.
++chromium-ext-error-conflict = An add-on with the same ID is already installed (version { $version }). Uninstall it in about:addons first, then install this file again.
++chromium-ext-error-install = Installation failed: { $error }
++
++chromium-ext-status-enabled = Enabled
++chromium-ext-status-disabled = Not enabled
++chromium-ext-status-sign-on = Signature checks on
++chromium-ext-status-parsing = Reading file…
++chromium-ext-status-analyzed = Analysis complete
++chromium-ext-status-failed = Cannot read file
++
++chromium-ext-enable-confirm-title = Enable Chrome extension compatibility?
++chromium-ext-enable-confirm-body = This turns off add-on signature checks for the entire browser. Any unsigned add-on can then be installed, not only Chrome extensions. Only install files you trust. Chrome extensions are not reviewed by Mozilla. If you disable this feature later, unsigned add-ons installed through it will be disabled.
++chromium-ext-enable-confirm-ok = Turn off signature checks and enable
++
++chromium-ext-disable-confirm-title = Disable Chrome extension compatibility?
++chromium-ext-disable-confirm-body = Add-on signature checks will be restored. { $count } converted extensions are recorded; unsigned ones will be disabled until signature checks are turned off again. You can still manage them in about:addons.
++chromium-ext-disable-confirm-ok = Disable
++
++chromium-ext-confirm-possible-title = This extension may not work fully
++chromium-ext-confirm-possible-body = Some Chrome APIs it uses are missing or only partly supported in Firefox. It may install but fail to work, or behave differently. Install it anyway?
++chromium-ext-confirm-likely-title = This extension is very likely incompatible
++chromium-ext-confirm-likely-body = It relies on Chrome-only APIs that Firefox does not provide. Installing it will probably not give you a working extension and may leave a broken add-on behind. Force install anyway?
++
++chromium-ext-item-importscripts = Uses importScripts, which Vantage emulates with a compatibility shim.
++chromium-ext-item-sw-lifecycle = Uses service-worker lifecycle APIs (skipWaiting/clients.claim); behavior may differ.

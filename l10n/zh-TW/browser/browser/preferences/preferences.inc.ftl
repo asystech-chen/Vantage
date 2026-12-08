@@ -336,3 +336,8 @@ vantage-profile-reset-confirm-action = 恢復預設
 vantage-profile-target-not-profile = 目標資料夾不是空的，且不像 Vantage 設定檔資料夾。請選擇空資料夾，或包含現有設定的資料夾。
 vantage-profile-switch-warning-nonempty = 目標資料夾已有設定。僅切換會直接使用該資料夾中的現有資料，<b>不會複製</b>目前設定。繼續後會重新啟動 Vantage 生效。
 vantage-profile-location-warning = 遷移會複製目前設定到新資料夾；選擇「僅切換資料夾」則<b>不會複製</b>任何資料。
+
+vantage-chromium-ext-heading = Chrome 擴充功能相容
+vantage-chromium-ext-description = 將 Chrome 擴充功能（.crx 或 .zip）匯入為未簽署擴充功能。實驗功能：相容範圍有限，啟用後會關閉整個瀏覽器的擴充功能簽章檢查。
+vantage-chromium-ext-button = 開啟 Chrome 擴充功能相容…
+vantage-chromium-ext-note = 只安裝你信任的檔案。Chrome 擴充功能未經 Mozilla 審核。之後關閉此功能會停用透過它安裝的未簽署擴充功能。
