@@ -20,6 +20,9 @@ chromium-ext-sign-off = 扩展签名校验已关闭，可以安装未签名的�
 chromium-ext-import-heading = 导入插件
 chromium-ext-import-desc = 选择从 Chrome 插件来源下载的 .crx 文件，或解包后的 .zip。Vantage 会先检查再安装。
 chromium-ext-pick = 选择文件…
+chromium-ext-drop-hint = 也可以把 .crx 或 .zip 文件拖到此页面。
+chromium-ext-drop-overlay = 松开以检查插件
+chromium-ext-drop-unsupported = 只支持 .crx 和 .zip 文件。
 
 chromium-ext-installed-heading = 已转换的扩展
 chromium-ext-installed-desc = 在 about:addons 中管理或移除。这些扩展不会自动更新。

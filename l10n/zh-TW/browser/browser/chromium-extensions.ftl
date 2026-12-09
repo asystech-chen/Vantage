@@ -20,6 +20,9 @@ chromium-ext-sign-off = 擴充功能簽章檢查已關閉，可以安裝未簽�
 chromium-ext-import-heading = 匯入擴充功能
 chromium-ext-import-desc = 選擇從 Chrome 擴充功能來源下載的 .crx 檔案，或解包後的 .zip。Vantage 會先檢查再安裝。
 chromium-ext-pick = 選擇檔案…
+chromium-ext-drop-hint = 也可以將 .crx 或 .zip 檔案拖到此頁面。
+chromium-ext-drop-overlay = 放開以檢查擴充功能
+chromium-ext-drop-unsupported = 只支援 .crx 和 .zip 檔案。
 
 chromium-ext-installed-heading = 已轉換的擴充功能
 chromium-ext-installed-desc = 在 about:addons 中管理或移除。這些擴充功能不會自動更新。

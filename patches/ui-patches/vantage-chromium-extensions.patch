@@ -1,9 +1,9 @@
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.css b/browser/base/content/chromium-extensions/chromium-extensions.css
 new file mode 100644
-index 0000000..7b21097
+index 0000000..8fd6cb7
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.css
-@@ -0,0 +1,262 @@
+@@ -0,0 +1,305 @@
 +/* Vantage: Chrome extension compatibility page.
 + * Uses the same in-content design tokens as about:preferences. */
 +
@@ -153,6 +153,49 @@ index 0000000..7b21097
 +  margin-block-start: var(--space-medium);
 +}
 +
++.drop-hint {
++  margin-block-start: var(--space-small);
++  padding: var(--space-medium);
++  border: 1px dashed var(--border-color);
++  border-radius: var(--border-radius-medium);
++  color: var(--text-color-deemphasized);
++  text-align: center;
++}
++
++.hint.error {
++  color: var(--text-color-error);
++}
++
++.drop-overlay {
++  position: fixed;
++  inset: 0;
++  z-index: 20;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  padding: var(--space-large);
++  background-color: color-mix(
++    in srgb,
++    var(--background-color-canvas) 85%,
++    transparent
++  );
++}
++
++.drop-overlay[hidden] {
++  display: none;
++}
++
++.drop-overlay-box {
++  width: min(520px, 100%);
++  padding: calc(var(--space-large) * 2);
++  border: 2px dashed var(--color-accent-primary);
++  border-radius: var(--border-radius-medium);
++  background-color: var(--background-color-box);
++  color: var(--text-color);
++  font-size: 1.1em;
++  text-align: center;
++}
++
 +.tier {
 +  border: 1px solid var(--border-color);
 +  border-radius: var(--border-radius-medium);
@@ -268,10 +311,10 @@ index 0000000..7b21097
 +}
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.html b/browser/base/content/chromium-extensions/chromium-extensions.html
 new file mode 100644
-index 0000000..a18406b
+index 0000000..ff35159
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.html
-@@ -0,0 +1,91 @@
+@@ -0,0 +1,97 @@
 +<!DOCTYPE html>
 +<!-- This Source Code Form is subject to the terms of the Mozilla Public
 +   - License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -327,6 +370,8 @@ index 0000000..a18406b
 +      <div class="actions">
 +        <button id="pickBtn" class="primary" data-l10n-id="chromium-ext-pick"></button>
 +      </div>
++      <p id="dropHint" class="drop-hint" data-l10n-id="chromium-ext-drop-hint"></p>
++      <p id="dropError" class="hint error" hidden></p>
 +      <input type="file" id="fileInput" accept=".crx,.zip,application/x-chrome-extension,application/zip" hidden>
 +    </section>
 +
@@ -350,6 +395,10 @@ index 0000000..a18406b
 +  </main>
 +</div>
 +
++<div id="dropOverlay" class="drop-overlay" hidden>
++  <div class="drop-overlay-box" data-l10n-id="chromium-ext-drop-overlay"></div>
++</div>
++
 +<div id="modal" class="modal" hidden>
 +  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
 +    <h3 id="modalTitle"></h3>
@@ -365,10 +414,10 @@ index 0000000..a18406b
 +</html>
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.js b/browser/base/content/chromium-extensions/chromium-extensions.js
 new file mode 100644
-index 0000000..47268a4
+index 0000000..f20a244
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.js
-@@ -0,0 +1,1117 @@
+@@ -0,0 +1,1187 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -647,6 +696,7 @@ index 0000000..47268a4
 +
 +async function pickFile() {
 +  $("fileInput").value = "";
++  $("dropError").hidden = true;
 +  $("fileInput").click();
 +}
 +
@@ -656,6 +706,74 @@ index 0000000..47268a4
 +    return;
 +  }
 +  await handleFile(file);
++}
++
++function isSupportedFile(file) {
++  return !!file && /\.(crx|zip)$/i.test(file.name);
++}
++
++function initDropTarget() {
++  const overlay = $("dropOverlay");
++  let depth = 0;
++  const hasFiles = event =>
++    Array.from(event.dataTransfer?.types || []).includes("Files");
++  const reset = () => {
++    depth = 0;
++    overlay.hidden = true;
++  };
++
++  document.addEventListener("dragenter", event => {
++    if (!isEnabled() || !hasFiles(event)) {
++      return;
++    }
++    event.preventDefault();
++    depth++;
++    overlay.hidden = false;
++  });
++
++  document.addEventListener("dragover", event => {
++    if (!hasFiles(event)) {
++      return;
++    }
++    event.preventDefault();
++    if (isEnabled()) {
++      event.dataTransfer.dropEffect = "copy";
++    }
++  });
++
++  document.addEventListener("dragleave", event => {
++    if (!depth) {
++      return;
++    }
++    event.preventDefault();
++    depth = Math.max(0, depth - 1);
++    if (!depth) {
++      overlay.hidden = true;
++    }
++  });
++
++  document.addEventListener("drop", async event => {
++    if (!hasFiles(event)) {
++      return;
++    }
++    event.preventDefault();
++    reset();
++    if (!isEnabled()) {
++      return;
++    }
++    $("dropError").hidden = true;
++    const file = event.dataTransfer?.files?.[0];
++    if (!file) {
++      return;
++    }
++    if (!isSupportedFile(file)) {
++      const error = $("dropError");
++      error.textContent = await l10n("chromium-ext-drop-unsupported");
++      error.hidden = false;
++      return;
++    }
++    await handleFile(file);
++  });
 +}
 +
 +function readVarint(buf, pos) {
@@ -1476,6 +1594,7 @@ index 0000000..47268a4
 +  });
 +  $("modalOk").addEventListener("click", () => closeModal(true));
 +  $("modalCancel").addEventListener("click", () => closeModal(false));
++  initDropTarget();
 +  $("modal").addEventListener("keydown", event => {
 +    if (event.key === "Escape") {
 +      closeModal(false);
@@ -1529,10 +1648,10 @@ index 3f484f2..e99527b 100644
      'preferences',
 diff --git a/browser/locales/en-US/browser/chromium-extensions.ftl b/browser/locales/en-US/browser/chromium-extensions.ftl
 new file mode 100644
-index 0000000..acc10bc
+index 0000000..3a7a8ba
 --- /dev/null
 +++ b/browser/locales/en-US/browser/chromium-extensions.ftl
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,77 @@
 +# This Source Code Form is subject to the terms of the Mozilla Public
 +# License, v. 2.0. If a copy of the MPL was not distributed with this
 +# file, You can obtain one at http://mozilla.org/MPL/2.0/.
@@ -1555,6 +1674,9 @@ index 0000000..acc10bc
 +chromium-ext-import-heading = Import an extension
 +chromium-ext-import-desc = Choose a .crx file downloaded from a Chrome extension source, or a .zip of an unpacked extension. Vantage will inspect it before installing.
 +chromium-ext-pick = Choose file…
++chromium-ext-drop-hint = Or drag a .crx or .zip file onto this page.
++chromium-ext-drop-overlay = Drop to inspect the extension
++chromium-ext-drop-unsupported = Only .crx and .zip files are supported.
 +
 +chromium-ext-installed-heading = Converted extensions
 +chromium-ext-installed-desc = Manage or remove these in about:addons. They do not update automatically.
