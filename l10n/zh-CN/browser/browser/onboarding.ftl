@@ -95,6 +95,9 @@ onboarding-ext-rightclick-desc = 强制允许无法右键和复制的网页进�
 onboarding-ext-store = 扩展商店
 onboarding-ext-store-desc = 其他扩展都在这里。装在 Vantage 里的扩展与 Firefox 通用。
 onboarding-ext-store-button = 打开扩展商店
+onboarding-ext-chrome-title = Chrome 扩展兼容
+onboarding-ext-chrome-desc = 导入 .crx 或 .zip，以未签名的 Firefox 扩展安装。实验功能，需要先开启。
+onboarding-ext-chrome-button = 了解详情
 onboarding-ext-note = 扩展的权限、更新和停用都在 <a data-l10n-name="addons">扩展管理器</a> 里统一管理。
 
 onboarding-import-eyebrow = 导入与默认

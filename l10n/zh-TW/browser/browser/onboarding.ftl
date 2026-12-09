@@ -95,6 +95,9 @@ onboarding-ext-rightclick-desc = 強制允許無法右鍵和複製的網頁進�
 onboarding-ext-store = 擴充套件商店
 onboarding-ext-store-desc = 其他擴充套件都在這裡。裝在 Vantage 裡的擴充套件與 Firefox 通用。
 onboarding-ext-store-button = 開啟擴充套件商店
+onboarding-ext-chrome-title = Chrome 擴充套件相容
+onboarding-ext-chrome-desc = 匯入 .crx 或 .zip，以未簽署的 Firefox 擴充套件安裝。實驗功能，需要先開啟。
+onboarding-ext-chrome-button = 瞭解詳情
 onboarding-ext-note = 擴充套件的權限、更新和停用都在 <a data-l10n-name="addons">擴充套件管理員</a> 裡統一管理。
 
 onboarding-import-eyebrow = 匯入與預設

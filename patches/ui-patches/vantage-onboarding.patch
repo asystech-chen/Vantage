@@ -447,10 +447,10 @@ index 0000000..30b69c9
 +  }
 diff --git a/browser/base/content/onboarding/onboarding.html b/browser/base/content/onboarding/onboarding.html
 new file mode 100644
-index 0000000..585ab2f
+index 0000000..b49839d
 --- /dev/null
 +++ b/browser/base/content/onboarding/onboarding.html
-@@ -0,0 +1,411 @@
+@@ -0,0 +1,420 @@
 +<!DOCTYPE html>
 +<!-- This Source Code Form is subject to the terms of the Mozilla Public
 +   - License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -790,6 +790,15 @@ index 0000000..585ab2f
 +          <p data-l10n-id="onboarding-ext-store-desc"></p>
 +        </div>
 +        <a class="btn" href="https://addons.mozilla.org/firefox/" target="_blank" rel="noopener" data-l10n-id="onboarding-ext-store-button"></a>
++      </div>
++
++      <div class="ext-card">
++        <span class="logo" aria-hidden="true">Ch</span>
++        <div class="grow">
++          <h3 data-l10n-id="onboarding-ext-chrome-title"></h3>
++          <p data-l10n-id="onboarding-ext-chrome-desc"></p>
++        </div>
++        <a class="btn" href="about:chromiumextensions" data-l10n-id="onboarding-ext-chrome-button"></a>
 +      </div>
 +
 +      <div class="note">
@@ -1497,10 +1506,10 @@ index 6d439f1..3f484f2 100644
      'preferences',
 diff --git a/browser/locales/en-US/browser/onboarding.ftl b/browser/locales/en-US/browser/onboarding.ftl
 new file mode 100644
-index 0000000..9db285e
+index 0000000..dc2875c
 --- /dev/null
 +++ b/browser/locales/en-US/browser/onboarding.ftl
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,116 @@
 +# This Source Code Form is subject to the terms of the Mozilla Public
 +# License, v. 2.0. If a copy of the MPL was not distributed with this
 +# file, You can obtain one at http://mozilla.org/MPL/2.0/.
@@ -1598,6 +1607,9 @@ index 0000000..9db285e
 +onboarding-ext-store = Add-ons store
 +onboarding-ext-store-desc = Everything else lives here. Extensions installed in Vantage work the same as in Firefox.
 +onboarding-ext-store-button = Open the store
++onboarding-ext-chrome-title = Chrome extension compatibility
++onboarding-ext-chrome-desc = Import .crx or .zip files and install them as unsigned Firefox extensions. Experimental; enable it first.
++onboarding-ext-chrome-button = Learn more
 +onboarding-ext-note = Permissions, updates, and disabling are managed in the <a data-l10n-name="addons">add-ons manager</a>.
 +
 +onboarding-import-eyebrow = Import and default
