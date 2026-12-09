@@ -383,10 +383,10 @@ index 0000000..4a0e62f
 +</html>
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.js b/browser/base/content/chromium-extensions/chromium-extensions.js
 new file mode 100644
-index 0000000..106b98a
+index 0000000..40e7947
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.js
-@@ -0,0 +1,1188 @@
+@@ -0,0 +1,1195 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -940,6 +940,13 @@ index 0000000..106b98a
 +        createAncestors: true,
 +      });
 +      reader.extract(name, target);
++      // Entries from some zip tools carry mode 0; on Windows that makes the
++      // extracted file read-only, which later breaks manifest/page rewrites.
++      try {
++        target.permissions = 0o644;
++      } catch (e) {
++        // Best effort; permission changes are not supported everywhere.
++      }
 +    }
 +  } finally {
 +    reader.close();
