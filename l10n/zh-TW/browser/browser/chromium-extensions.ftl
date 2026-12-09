@@ -24,6 +24,7 @@ chromium-ext-drop-unsupported = 只支援 .crx 和 .zip 檔案。
 
 chromium-ext-installed-heading = 已安裝的 Chrome 擴充功能
 chromium-ext-installed-desc = 在 about:addons 中管理或移除。這些擴充功能不會自動更新。
+chromium-ext-open-addons = 開啟擴充功能管理
 chromium-ext-installed-empty = 還沒有透過此功能安裝擴充功能。
 chromium-ext-addon-enabled = 已啟用
 chromium-ext-addon-disabled = 已停用

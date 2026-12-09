@@ -288,10 +288,10 @@ index 0000000..911da33
 +}
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.html b/browser/base/content/chromium-extensions/chromium-extensions.html
 new file mode 100644
-index 0000000..4a0e62f
+index 0000000..1959d39
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.html
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,92 @@
 +<!DOCTYPE html>
 +<!-- This Source Code Form is subject to the terms of the Mozilla Public
 +   - License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -359,6 +359,9 @@ index 0000000..4a0e62f
 +    <section class="section" id="installedCard" hidden>
 +      <h2 data-l10n-id="chromium-ext-installed-heading"></h2>
 +      <p class="hint" data-l10n-id="chromium-ext-installed-desc"></p>
++      <div class="actions">
++        <button id="manageBtn" data-l10n-id="chromium-ext-open-addons"></button>
++      </div>
 +      <ul id="installedList" class="installed-list"></ul>
 +    </section>
 +  </main>
@@ -383,10 +386,10 @@ index 0000000..4a0e62f
 +</html>
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.js b/browser/base/content/chromium-extensions/chromium-extensions.js
 new file mode 100644
-index 0000000..6fc807d
+index 0000000..d8bf01b
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.js
-@@ -0,0 +1,1205 @@
+@@ -0,0 +1,1215 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -1513,6 +1516,15 @@ index 0000000..6fc807d
 +  }
 +}
 +
++function openAddonsManager() {
++  const win = Services.wm.getMostRecentWindow("navigator:browser");
++  if (win && typeof win.openTrustedLinkIn === "function") {
++    win.openTrustedLinkIn("about:addons", "tab");
++    return;
++  }
++  window.open("about:addons", "_blank");
++}
++
 +async function cleanupWorkDir() {
 +  if (!current?.workDir) {
 +    return;
@@ -1581,6 +1593,7 @@ index 0000000..6fc807d
 +  });
 +  $("modalOk").addEventListener("click", () => closeModal(true));
 +  $("modalCancel").addEventListener("click", () => closeModal(false));
++  $("manageBtn").addEventListener("click", openAddonsManager);
 +  initDropTarget();
 +  $("modal").addEventListener("keydown", event => {
 +    if (event.key === "Escape") {
@@ -1635,10 +1648,10 @@ index 3f484f2..e99527b 100644
      'preferences',
 diff --git a/browser/locales/en-US/browser/chromium-extensions.ftl b/browser/locales/en-US/browser/chromium-extensions.ftl
 new file mode 100644
-index 0000000..6c4c707
+index 0000000..546af24
 --- /dev/null
 +++ b/browser/locales/en-US/browser/chromium-extensions.ftl
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,78 @@
 +# This Source Code Form is subject to the terms of the Mozilla Public
 +# License, v. 2.0. If a copy of the MPL was not distributed with this
 +# file, You can obtain one at http://mozilla.org/MPL/2.0/.
@@ -1665,6 +1678,7 @@ index 0000000..6c4c707
 +
 +chromium-ext-installed-heading = Installed Chrome extensions
 +chromium-ext-installed-desc = Manage or remove these in about:addons. They do not update automatically.
++chromium-ext-open-addons = Open Add-ons Manager
 +chromium-ext-installed-empty = No extensions have been installed through this feature yet.
 +chromium-ext-addon-enabled = Enabled
 +chromium-ext-addon-disabled = Disabled
