@@ -1,11 +1,11 @@
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.css b/browser/base/content/chromium-extensions/chromium-extensions.css
 new file mode 100644
-index 0000000..8fd6cb7
+index 0000000..911da33
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.css
-@@ -0,0 +1,305 @@
+@@ -0,0 +1,282 @@
 +/* Vantage: Chrome extension compatibility page.
-+ * Uses the same in-content design tokens as about:preferences. */
++ * Layout and colors follow Firefox's in-content pages (about:preferences). */
 +
 +* {
 +  box-sizing: border-box;
@@ -24,76 +24,26 @@ index 0000000..8fd6cb7
 +}
 +
 +.app {
-+  max-width: 920px;
++  max-width: 760px;
 +  margin: 0 auto;
-+  padding: var(--space-large);
-+  padding-block-end: calc(var(--space-large) * 2);
-+}
-+
-+.topbar {
-+  display: flex;
-+  align-items: center;
-+  gap: var(--space-small);
-+  margin-block-end: var(--space-large);
-+}
-+
-+.brand {
-+  display: flex;
-+  align-items: center;
-+  gap: var(--space-small);
-+  font-weight: 600;
-+}
-+
-+.brand img {
-+  width: 24px;
-+  height: 24px;
-+}
-+
-+.brand small {
-+  color: var(--text-color-deemphasized);
-+  font-weight: normal;
-+  padding-inline-start: var(--space-small);
-+  border-inline-start: 1px solid var(--border-color);
-+}
-+
-+.spacer {
-+  flex: 1;
-+}
-+
-+.pill {
-+  font-size: var(--font-size-small);
-+  padding: 2px var(--space-small);
-+  border: 1px solid var(--border-color);
-+  border-radius: 999px;
-+  color: var(--text-color-deemphasized);
-+  background-color: var(--background-color-box);
-+}
-+
-+.pill.on {
-+  color: var(--text-color);
-+  background-color: var(--background-color-success);
-+}
-+
-+.card {
-+  background-color: var(--background-color-box);
-+  border: 1px solid var(--border-color);
-+  border-radius: var(--border-radius-medium);
-+  padding: var(--card-padding);
-+  margin-block-start: var(--space-large);
++  padding: var(--space-xlarge) var(--space-large) calc(var(--space-xlarge) * 2);
 +}
 +
 +h1 {
-+  font-size: 1.4em;
++  font-size: 1.6em;
++  font-weight: 600;
 +  margin-block: 0 var(--space-small);
 +}
 +
 +h2 {
-+  font-size: 1.2em;
++  font-size: 1.15em;
++  font-weight: 600;
 +  margin-block: 0 var(--space-small);
 +}
 +
 +h3 {
-+  font-size: 1.1em;
++  font-size: 1.05em;
++  font-weight: 600;
 +  margin-block: 0 var(--space-small);
 +}
 +
@@ -106,16 +56,43 @@ index 0000000..8fd6cb7
 +  color: var(--text-color-deemphasized);
 +}
 +
++.lead {
++  margin-block-end: var(--space-xsmall);
++}
++
 +.hint {
 +  font-size: var(--font-size-small);
++}
++
++.status {
++  display: block;
++  font-size: var(--font-size-small);
++  color: var(--text-color-deemphasized);
++  margin-block-end: var(--space-large);
++}
++
++.status.on {
++  color: var(--icon-color-success);
++}
++
++.section {
++  border-block-start: 1px solid var(--border-color);
++  padding-block-start: var(--space-large);
++  margin-block-start: var(--space-large);
++}
++
++.section:first-of-type {
++  border-block-start: none;
++  padding-block-start: 0;
++  margin-block-start: 0;
 +}
 +
 +.warning {
 +  background-color: var(--background-color-warning);
 +  border: 1px solid var(--border-color);
-+  border-radius: var(--border-radius-medium);
++  border-radius: var(--border-radius-small);
 +  padding: var(--space-small) var(--space-medium);
-+  margin-block: var(--space-medium);
++  margin-block-end: var(--space-medium);
 +}
 +
 +.warning strong {
@@ -157,7 +134,7 @@ index 0000000..8fd6cb7
 +  margin-block-start: var(--space-small);
 +  padding: var(--space-medium);
 +  border: 1px dashed var(--border-color);
-+  border-radius: var(--border-radius-medium);
++  border-radius: var(--border-radius-small);
 +  color: var(--text-color-deemphasized);
 +  text-align: center;
 +}
@@ -166,55 +143,25 @@ index 0000000..8fd6cb7
 +  color: var(--text-color-error);
 +}
 +
-+.drop-overlay {
-+  position: fixed;
-+  inset: 0;
-+  z-index: 20;
-+  display: flex;
-+  align-items: center;
-+  justify-content: center;
-+  padding: var(--space-large);
-+  background-color: color-mix(
-+    in srgb,
-+    var(--background-color-canvas) 85%,
-+    transparent
-+  );
-+}
-+
-+.drop-overlay[hidden] {
-+  display: none;
-+}
-+
-+.drop-overlay-box {
-+  width: min(520px, 100%);
-+  padding: calc(var(--space-large) * 2);
-+  border: 2px dashed var(--color-accent-primary);
-+  border-radius: var(--border-radius-medium);
-+  background-color: var(--background-color-box);
-+  color: var(--text-color);
-+  font-size: 1.1em;
-+  text-align: center;
-+}
-+
 +.tier {
++  background-color: var(--background-color-box);
 +  border: 1px solid var(--border-color);
-+  border-radius: var(--border-radius-medium);
++  border-radius: var(--border-radius-small);
 +  padding: var(--space-small) var(--space-medium);
 +  font-weight: 600;
 +  margin-block: var(--space-small) var(--space-medium);
-+  color: var(--text-color);
 +}
 +
 +.tier.almost {
-+  border-inline-start: 4px solid var(--icon-color-success);
++  color: var(--icon-color-success);
 +}
 +
 +.tier.possible {
-+  border-inline-start: 4px solid var(--icon-color-warning);
++  color: var(--icon-color-warning);
 +}
 +
 +.tier.likely {
-+  border-inline-start: 4px solid var(--text-color-error);
++  color: var(--text-color-error);
 +}
 +
 +.report-list,
@@ -280,6 +227,36 @@ index 0000000..8fd6cb7
 +  margin-inline-start: auto;
 +}
 +
++.drop-overlay {
++  position: fixed;
++  inset: 0;
++  z-index: 20;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  padding: var(--space-large);
++  background-color: color-mix(
++    in srgb,
++    var(--background-color-canvas) 85%,
++    transparent
++  );
++}
++
++.drop-overlay[hidden] {
++  display: none;
++}
++
++.drop-overlay-box {
++  width: min(520px, 100%);
++  padding: calc(var(--space-large) * 2);
++  border: 2px dashed var(--color-accent-primary);
++  border-radius: var(--border-radius-medium);
++  background-color: var(--background-color-box);
++  color: var(--text-color);
++  font-size: 1.1em;
++  text-align: center;
++}
++
 +.modal {
 +  position: fixed;
 +  inset: 0;
@@ -311,10 +288,10 @@ index 0000000..8fd6cb7
 +}
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.html b/browser/base/content/chromium-extensions/chromium-extensions.html
 new file mode 100644
-index 0000000..ff35159
+index 0000000..4a0e62f
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.html
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,89 @@
 +<!DOCTYPE html>
 +<!-- This Source Code Form is subject to the terms of the Mozilla Public
 +   - License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -332,20 +309,12 @@ index 0000000..ff35159
 +<body>
 +
 +<div class="app">
-+  <header class="topbar">
-+    <div class="brand">
-+      <img src="chrome://branding/content/icon128.png" alt="">
-+      <span data-l10n-id="chromium-ext-brand"></span>
-+      <small data-l10n-id="chromium-ext-brand-sub"></small>
-+    </div>
-+    <div class="spacer"></div>
-+    <span id="statusPill" class="pill"></span>
-+  </header>
-+
 +  <main>
-+    <section class="card">
-+      <h1 data-l10n-id="chromium-ext-heading"></h1>
-+      <p class="lead" data-l10n-id="chromium-ext-intro"></p>
++    <h1 data-l10n-id="chromium-ext-heading"></h1>
++    <p class="lead" data-l10n-id="chromium-ext-intro"></p>
++    <span id="statusPill" class="status"></span>
++
++    <section class="section">
 +
 +      <div class="warning">
 +        <strong data-l10n-id="chromium-ext-warning-title"></strong>
@@ -364,7 +333,7 @@ index 0000000..ff35159
 +      <p id="signState" class="hint"></p>
 +    </section>
 +
-+    <section class="card" id="importCard" hidden>
++    <section class="section" id="importCard" hidden>
 +      <h2 data-l10n-id="chromium-ext-import-heading"></h2>
 +      <p data-l10n-id="chromium-ext-import-desc"></p>
 +      <div class="actions">
@@ -375,7 +344,7 @@ index 0000000..ff35159
 +      <input type="file" id="fileInput" accept=".crx,.zip,application/x-chrome-extension,application/zip" hidden>
 +    </section>
 +
-+    <section class="card" id="reportCard" hidden>
++    <section class="section" id="reportCard" hidden>
 +      <h2 id="reportName"></h2>
 +      <p id="reportMeta" class="hint"></p>
 +      <div id="reportTier" class="tier"></div>
@@ -387,7 +356,7 @@ index 0000000..ff35159
 +      </div>
 +    </section>
 +
-+    <section class="card" id="installedCard" hidden>
++    <section class="section" id="installedCard" hidden>
 +      <h2 data-l10n-id="chromium-ext-installed-heading"></h2>
 +      <p class="hint" data-l10n-id="chromium-ext-installed-desc"></p>
 +      <ul id="installedList" class="installed-list"></ul>
@@ -414,7 +383,7 @@ index 0000000..ff35159
 +</html>
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.js b/browser/base/content/chromium-extensions/chromium-extensions.js
 new file mode 100644
-index 0000000..dc35a8e
+index 0000000..106b98a
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.js
 @@ -0,0 +1,1188 @@
@@ -571,7 +540,7 @@ index 0000000..dc35a8e
 +async function setStatus(key, kind) {
 +  const pill = $("statusPill");
 +  pill.textContent = await l10n(key);
-+  pill.className = "pill" + (kind ? " " + kind : "");
++  pill.className = "status" + (kind ? " " + kind : "");
 +}
 +
 +function relativeTo(dir, file) {
