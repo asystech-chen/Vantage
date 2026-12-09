@@ -1803,7 +1803,7 @@ var gLibrewolfPane = {
     );
     if (whatsnewBtn) {
       whatsnewBtn.addEventListener("command", () =>
-        openTab("about:onboarding#whatsnew")
+        openTab("about:whatsnew")
       );
     }
 

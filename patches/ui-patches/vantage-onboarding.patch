@@ -447,10 +447,10 @@ index 0000000..30b69c9
 +  }
 diff --git a/browser/base/content/onboarding/onboarding.html b/browser/base/content/onboarding/onboarding.html
 new file mode 100644
-index 0000000..4ec7a28
+index 0000000..b49839d
 --- /dev/null
 +++ b/browser/base/content/onboarding/onboarding.html
-@@ -0,0 +1,441 @@
+@@ -0,0 +1,420 @@
 +<!DOCTYPE html>
 +<!-- This Source Code Form is subject to the terms of the Mozilla Public
 +   - License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -841,27 +841,6 @@ index 0000000..4ec7a28
 +      </div>
 +    </section>
 +
-+    <!-- 8 新功能：Chrome 扩展兼容（仅老用户升级时显示） -->
-+    <section class="screen" data-screen="8" data-tour="whatsnew">
-+      <span class="eyebrow" data-l10n-id="onboarding-whatsnew-eyebrow"></span>
-+      <h1 tabindex="-1" data-l10n-id="onboarding-whatsnew-title"></h1>
-+      <p class="lead" data-l10n-id="onboarding-whatsnew-body"></p>
-+
-+      <div class="ext-card">
-+        <span class="logo" aria-hidden="true">Ch</span>
-+        <div class="grow">
-+          <h3 data-l10n-id="onboarding-whatsnew-feature-title"></h3>
-+          <p data-l10n-id="onboarding-whatsnew-feature-desc"></p>
-+        </div>
-+        <a class="btn" href="about:chromiumextensions" data-l10n-id="onboarding-whatsnew-button"></a>
-+      </div>
-+
-+      <div class="note">
-+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.2v3.4M8 5.2v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-+        <span data-l10n-id="onboarding-whatsnew-note"></span>
-+      </div>
-+    </section>
-+
 +    <!-- 完成态 -->
 +    <div class="done" id="doneView" aria-live="polite">
 +      <div>
@@ -894,10 +873,10 @@ index 0000000..4ec7a28
 +</html>
 diff --git a/browser/base/content/onboarding/onboarding.js b/browser/base/content/onboarding/onboarding.js
 new file mode 100644
-index 0000000..ecfd5dc
+index 0000000..1e00b9b
 --- /dev/null
 +++ b/browser/base/content/onboarding/onboarding.js
-@@ -0,0 +1,618 @@
+@@ -0,0 +1,588 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -978,26 +957,7 @@ index 0000000..ecfd5dc
 +  Services.prefs.setIntPref(name, Number(value));
 +}
 +
-+const CURRENT_TOUR = Services.prefs.getStringPref(
-+  "vantage.onboarding.currentTour",
-+  "v2"
-+);
-+const COMPLETED_TOURS = Services.prefs
-+  .getStringPref("vantage.onboarding.completedTours", "")
-+  .split(",")
-+  .map(id => id.trim())
-+  .filter(Boolean);
-+const IS_WHATS_NEW =
-+  location.hash === "#whatsnew" ||
-+  (COMPLETED_TOURS.includes("v1") && !COMPLETED_TOURS.includes(CURRENT_TOUR));
-+const screens = Array.from(
-+  document.querySelectorAll(".screen[data-screen]")
-+).filter(screen =>
-+  screen.dataset.tour === "whatsnew" ? IS_WHATS_NEW : !IS_WHATS_NEW
-+);
-+screens.forEach((screen, index) => {
-+  screen.dataset.screen = String(index + 1);
-+});
++const screens = Array.from(document.querySelectorAll(".screen[data-screen]"));
 +const dotsWrap = document.getElementById("dots");
 +const backBtn = document.getElementById("backBtn");
 +const nextBtn = document.getElementById("nextBtn");
@@ -1010,17 +970,6 @@ index 0000000..ecfd5dc
 +let animating = false;
 +let mode = "auto";
 +
-+if (IS_WHATS_NEW) {
-+  const doneTitle = document.querySelector("#doneView h2");
-+  const doneBody = document.querySelector("#doneView p");
-+  if (doneTitle) {
-+    document.l10n.setAttributes(doneTitle, "onboarding-whatsnew-done-title");
-+  }
-+  if (doneBody) {
-+    document.l10n.setAttributes(doneBody, "onboarding-whatsnew-done-body");
-+  }
-+  document.l10n.translateElements([doneTitle, doneBody]).catch(() => {});
-+}
 +
 +// ---------- 步骤点 ----------
 +for (let i = 1; i <= total; i++) {
@@ -1558,10 +1507,10 @@ index 6d439f1..3f484f2 100644
      'preferences',
 diff --git a/browser/locales/en-US/browser/onboarding.ftl b/browser/locales/en-US/browser/onboarding.ftl
 new file mode 100644
-index 0000000..7611e45
+index 0000000..dc2875c
 --- /dev/null
 +++ b/browser/locales/en-US/browser/onboarding.ftl
-@@ -0,0 +1,126 @@
+@@ -0,0 +1,116 @@
 +# This Source Code Form is subject to the terms of the Mozilla Public
 +# License, v. 2.0. If a copy of the MPL was not distributed with this
 +# file, You can obtain one at http://mozilla.org/MPL/2.0/.
@@ -1678,13 +1627,3 @@ index 0000000..7611e45
 +onboarding-done-body = You can reopen this guide from Settings → Vantage.
 +onboarding-done-close = Close
 +onboarding-done-newtab = Open a new tab
-+
-+onboarding-whatsnew-eyebrow = What's new
-+onboarding-whatsnew-title = Chrome extension compatibility
-+onboarding-whatsnew-body = You can now install Chrome extensions (.crx or .zip) as unsigned Firefox extensions. Experimental; enable it first.
-+onboarding-whatsnew-feature-title = Import Chrome extensions
-+onboarding-whatsnew-feature-desc = Supports .crx and .zip files. Some extensions may not work fully.
-+onboarding-whatsnew-button = View feature
-+onboarding-whatsnew-note = Enabling it turns off add-on signature checks for the whole browser. Only install files you trust.
-+onboarding-whatsnew-done-title = You're all caught up
-+onboarding-whatsnew-done-body = You can reopen this page from Settings → Vantage.

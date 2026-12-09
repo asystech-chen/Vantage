@@ -1,8 +1,8 @@
 diff --git a/browser/base/content/onboarding/onboarding.js b/browser/base/content/onboarding/onboarding.js
-index f4f75d4..6033e41 100644
+index 1e00b9b..397a178 100644
 --- a/browser/base/content/onboarding/onboarding.js
 +++ b/browser/base/content/onboarding/onboarding.js
-@@ -22,6 +22,8 @@ const PREF = {
+@@ -24,6 +24,8 @@ const PREF = {
      "privacy.trackingprotection.allow_list.convenience.enabled",
    doh: "network.trr.mode",
    done: "vantage.onboarding.done",
@@ -11,7 +11,7 @@ index f4f75d4..6033e41 100644
  };
  
  const FEATURE_PREFS = {
-@@ -292,6 +294,17 @@ function finish() {
+@@ -483,6 +485,17 @@ function finish() {
      }
    } catch (e) {}
    try {
@@ -30,10 +30,10 @@ index f4f75d4..6033e41 100644
    } catch (e) {
      // 写失败不影响关闭
 diff --git a/browser/components/BrowserContentHandler.sys.mjs b/browser/components/BrowserContentHandler.sys.mjs
-index 64c325f..09e0dab 100644
+index 64c325f..25d3111 100644
 --- a/browser/components/BrowserContentHandler.sys.mjs
 +++ b/browser/components/BrowserContentHandler.sys.mjs
-@@ -1035,6 +1035,34 @@ nsBrowserContentHandler.prototype = {
+@@ -1035,6 +1035,39 @@ nsBrowserContentHandler.prototype = {
        overridePage = "";
      }
  
@@ -50,18 +50,23 @@ index 64c325f..09e0dab 100644
 +        .split(",")
 +        .map(tour => tour.trim())
 +        .filter(Boolean);
++      let target = "about:onboarding";
++      if (
++        completedTours.includes("v1") &&
++        !completedTours.includes(currentTour)
++      ) {
++        target = "about:whatsnew";
++      }
++      const homepage = prefb.getStringPref("browser.startup.homepage", "");
 +      const homepageIsGuide =
-+        prefb.getStringPref("browser.startup.homepage", "") ==
-+        "about:onboarding";
++        homepage == "about:onboarding" || homepage == "about:whatsnew";
 +      if (
 +        currentTour &&
 +        !completedTours.includes(currentTour) &&
 +        !homepageIsGuide &&
-+        !(overridePage || "").includes("about:onboarding")
++        !(overridePage || "").includes(target)
 +      ) {
-+        overridePage = overridePage
-+          ? overridePage + "|about:onboarding"
-+          : "about:onboarding";
++        overridePage = overridePage ? overridePage + "|" + target : target;
 +      }
 +    } catch (e) {}
 +

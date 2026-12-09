@@ -114,13 +114,3 @@ onboarding-done-title = 设置完成
 onboarding-done-body = 随时可以在「设置 → Vantage」里重新打开这个引导。
 onboarding-done-close = 关闭
 onboarding-done-newtab = 打开新标签页
-
-onboarding-whatsnew-eyebrow = 新功能
-onboarding-whatsnew-title = Chrome 扩展兼容
-onboarding-whatsnew-body = 现在可以把 Chrome 扩展（.crx 或 .zip）以未签名的 Firefox 扩展安装。实验功能，需要手动开启。
-onboarding-whatsnew-feature-title = 导入 Chrome 扩展
-onboarding-whatsnew-feature-desc = 支持 .crx 和 .zip 文件，部分扩展可能无法完整工作。
-onboarding-whatsnew-button = 查看功能
-onboarding-whatsnew-note = 启用会关闭整个浏览器的扩展签名校验，只安装你信任的文件。
-onboarding-whatsnew-done-title = 新功能已了解
-onboarding-whatsnew-done-body = 随时可以在「设置 → Vantage」里重新打开这个页面。

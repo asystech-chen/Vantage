@@ -77,3 +77,4 @@ patches/ui-patches/vantage-workspace-button.patch
 patches/ui-patches/fix-duplicate-setting-groups.patch
 patches/ui-patches/vantage-insecure-field-warning.patch
 patches/ui-patches/vantage-chromium-extensions.patch
+patches/ui-patches/vantage-whatsnew.patch

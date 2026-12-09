@@ -1,0 +1,238 @@
+diff --git a/browser/base/content/whatsnew/whatsnew.css b/browser/base/content/whatsnew/whatsnew.css
+new file mode 100644
+index 0000000..239d6b3
+--- /dev/null
++++ b/browser/base/content/whatsnew/whatsnew.css
+@@ -0,0 +1,69 @@
++/* Vantage: what's new page. Uses the standard in-content design tokens. */
++
++* {
++  box-sizing: border-box;
++}
++
++html,
++body {
++  margin: 0;
++  padding: 0;
++}
++
++body {
++  min-height: 100vh;
++  background-color: var(--background-color-canvas);
++  color: var(--text-color);
++}
++
++.app {
++  max-width: 680px;
++  margin: 0 auto;
++  padding: var(--space-xlarge) var(--space-large);
++}
++
++.eyebrow {
++  color: var(--text-color-deemphasized);
++  font-size: var(--font-size-small);
++}
++
++h1 {
++  font-size: 1.6em;
++  font-weight: 600;
++  margin-block: var(--space-small);
++}
++
++h2 {
++  font-size: 1.15em;
++  font-weight: 600;
++  margin-block: 0 var(--space-small);
++}
++
++p {
++  margin-block: 0 var(--space-small);
++}
++
++.lead,
++.hint {
++  color: var(--text-color-deemphasized);
++}
++
++.hint {
++  font-size: var(--font-size-small);
++  margin-block-start: var(--space-medium);
++}
++
++.feature {
++  background-color: var(--background-color-box);
++  border: 1px solid var(--border-color);
++  border-radius: var(--border-radius-medium);
++  padding: var(--card-padding);
++  margin-block-start: var(--space-large);
++}
++
++.actions {
++  display: flex;
++  gap: var(--space-small);
++  flex-wrap: wrap;
++  margin-block-start: var(--space-medium);
++}
+diff --git a/browser/base/content/whatsnew/whatsnew.html b/browser/base/content/whatsnew/whatsnew.html
+new file mode 100644
+index 0000000..78aee04
+--- /dev/null
++++ b/browser/base/content/whatsnew/whatsnew.html
+@@ -0,0 +1,32 @@
++<!DOCTYPE html>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<html>
++<head>
++  <meta charset="utf-8">
++  <title data-l10n-id="whatsnew-window-title"></title>
++  <link rel="localization" href="browser/whatsnew.ftl">
++  <link rel="stylesheet" href="chrome://global/skin/global.css">
++  <link rel="stylesheet" href="chrome://global/skin/in-content/common.css">
++  <link rel="stylesheet" href="chrome://browser/content/whatsnew/whatsnew.css">
++  <script src="chrome://browser/content/whatsnew/whatsnew.js" defer></script>
++</head>
++<body>
++  <main class="app">
++    <span class="eyebrow" data-l10n-id="whatsnew-eyebrow"></span>
++    <h1 data-l10n-id="whatsnew-title"></h1>
++    <p class="lead" data-l10n-id="whatsnew-body"></p>
++
++    <section class="feature">
++      <h2 data-l10n-id="whatsnew-feature-title"></h2>
++      <p data-l10n-id="whatsnew-feature-desc"></p>
++      <div class="actions">
++        <button id="openFeatureBtn" class="primary" data-l10n-id="whatsnew-open"></button>
++        <button id="closeBtn" data-l10n-id="whatsnew-close"></button>
++      </div>
++      <p class="hint" data-l10n-id="whatsnew-note"></p>
++    </section>
++  </main>
++</body>
++</html>
+diff --git a/browser/base/content/whatsnew/whatsnew.js b/browser/base/content/whatsnew/whatsnew.js
+new file mode 100644
+index 0000000..5aac77f
+--- /dev/null
++++ b/browser/base/content/whatsnew/whatsnew.js
+@@ -0,0 +1,60 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++"use strict";
++
++const PREF = {
++  currentTour: "vantage.onboarding.currentTour",
++  completedTours: "vantage.onboarding.completedTours",
++};
++
++function getBrowserWindow() {
++  return Services.wm.getMostRecentWindow("navigator:browser");
++}
++
++function markTourComplete() {
++  try {
++    const currentTour = Services.prefs.getStringPref(PREF.currentTour, "v2");
++    const completed = Services.prefs
++      .getStringPref(PREF.completedTours, "")
++      .split(",")
++      .map(id => id.trim())
++      .filter(Boolean);
++    if (currentTour && !completed.includes(currentTour)) {
++      completed.push(currentTour);
++      Services.prefs.setStringPref(PREF.completedTours, completed.join(","));
++    }
++  } catch (e) {
++    // Preference failures should not block closing the page.
++  }
++}
++
++function openFeature() {
++  const win = getBrowserWindow();
++  if (win) {
++    win.openTrustedLinkIn("about:chromiumextensions", "tab");
++  } else {
++    window.open("about:chromiumextensions", "_blank");
++  }
++}
++
++function closePage() {
++  const win = getBrowserWindow();
++  if (win) {
++    win.gBrowser.removeCurrentTab();
++  } else {
++    window.close();
++  }
++}
++
++document.getElementById("openFeatureBtn").addEventListener("click", () => {
++  markTourComplete();
++  openFeature();
++  closePage();
++});
++
++document.getElementById("closeBtn").addEventListener("click", () => {
++  markTourComplete();
++  closePage();
++});
+diff --git a/browser/base/jar.mn b/browser/base/jar.mn
+index 2ff6f48..4723f95 100644
+--- a/browser/base/jar.mn
++++ b/browser/base/jar.mn
+@@ -78,6 +78,9 @@ browser.jar:
+         content/browser/chromium-extensions/chromium-extensions.html (content/chromium-extensions/chromium-extensions.html)
+         content/browser/chromium-extensions/chromium-extensions.css  (content/chromium-extensions/chromium-extensions.css)
+         content/browser/chromium-extensions/chromium-extensions.js   (content/chromium-extensions/chromium-extensions.js)
++        content/browser/whatsnew/whatsnew.html               (content/whatsnew/whatsnew.html)
++        content/browser/whatsnew/whatsnew.css                (content/whatsnew/whatsnew.css)
++        content/browser/whatsnew/whatsnew.js                 (content/whatsnew/whatsnew.js)
+         content/browser/safeMode.css                        (content/safeMode.css)
+         content/browser/safeMode.js                         (content/safeMode.js)
+         content/browser/safeMode.xhtml                      (content/safeMode.xhtml)
+diff --git a/browser/components/about/AboutRedirector.cpp b/browser/components/about/AboutRedirector.cpp
+index aec8f03..1f27966 100644
+--- a/browser/components/about/AboutRedirector.cpp
++++ b/browser/components/about/AboutRedirector.cpp
+@@ -88,6 +88,9 @@ static const RedirEntry kRedirMap[] = {
+      "chrome://browser/content/chromium-extensions/chromium-extensions.html",
+      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI |
+          nsIAboutModule::HIDE_FROM_ABOUTABOUT},
++    {"whatsnew", "chrome://browser/content/whatsnew/whatsnew.html",
++     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI |
++         nsIAboutModule::HIDE_FROM_ABOUTABOUT},
+     {"opentabs", "chrome://browser/content/tabbrowser/opentabs.html",
+      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI |
+          nsIAboutModule::HIDE_FROM_ABOUTABOUT},
+diff --git a/browser/components/about/components.conf b/browser/components/about/components.conf
+index e99527b..c4cdbd2 100644
+--- a/browser/components/about/components.conf
++++ b/browser/components/about/components.conf
+@@ -16,6 +16,7 @@ pages = [
+     'messagepreview',
+     'onboarding',
+     'chromiumextensions',
++    'whatsnew',
+     'opentabs',
+     'policies',
+     'preferences',
+diff --git a/browser/locales/en-US/browser/whatsnew.ftl b/browser/locales/en-US/browser/whatsnew.ftl
+new file mode 100644
+index 0000000..c52c0a1
+--- /dev/null
++++ b/browser/locales/en-US/browser/whatsnew.ftl
+@@ -0,0 +1,13 @@
++# This Source Code Form is subject to the terms of the Mozilla Public
++# License, v. 2.0. If a copy of the MPL was not distributed with this
++# file, You can obtain one at http://mozilla.org/MPL/2.0/.
++
++whatsnew-window-title = Chrome extension compatibility
++whatsnew-eyebrow = What's new
++whatsnew-title = Chrome extension compatibility
++whatsnew-body = You can now install Chrome extensions (.crx or .zip) as unsigned Firefox extensions. Experimental; enable it first.
++whatsnew-feature-title = Import Chrome extensions
++whatsnew-feature-desc = Supports .crx and .zip files. Some extensions may not work fully.
++whatsnew-open = View feature
++whatsnew-close = Close
++whatsnew-note = Enabling it turns off add-on signature checks for the whole browser. Only install files you trust.
