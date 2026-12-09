@@ -63,6 +63,7 @@
 .vantage-about-buttons {
 	margin-top: 8px;
 	gap: 8px;
+	flex-wrap: wrap;
 }
 
 #vantage-about-update-status {
