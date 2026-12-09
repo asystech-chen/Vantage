@@ -5,12 +5,12 @@
 chromium-ext-window-title = Chrome 擴充功能相容
 
 chromium-ext-heading = Chrome 擴充功能相容
-chromium-ext-intro = 匯入 .crx 或 .zip 格式的 Chrome 擴充功能，以未簽署的 Firefox 擴充功能形式安裝。此功能仍在實驗階段，只支援部分 Chrome API，部分擴充功能安裝後無法正常運作。
+chromium-ext-intro = 匯入 .crx 或 .zip 格式的 Chrome 擴充功能，以未簽署的 Firefox 擴充功能形式安裝。此功能仍在實驗階段，只支援部分 Chrome 擴充功能，部分擴充功能安裝後可能無法正常運作。
 chromium-ext-warning-title = 啟用前請閱讀
 chromium-ext-warning-signatures = 啟用後會關閉整個瀏覽器的擴充功能簽章檢查，影響範圍不限於 Chrome 擴充功能。
 chromium-ext-warning-trust = 只安裝你信任的檔案。Chrome 擴充功能未經 Mozilla 審核。
 chromium-ext-warning-experimental = 相容性有限，部分功能可能失效或表現不同，且不會給出提示。
-chromium-ext-warning-disable = 關閉此功能後，先前透過它安裝的未簽署擴充功能會被停用。
+chromium-ext-warning-disable = 關閉此功能時可以選擇是否恢復擴充功能簽章檢查；恢復後，先前透過它安裝的未簽署擴充功能會被停用。
 chromium-ext-enable = 啟用 Chrome 擴充功能相容功能（實驗功能）
 chromium-ext-sign-on = 擴充功能簽章檢查仍開啟，無法安裝未簽署擴充功能。
 chromium-ext-sign-off = 擴充功能簽章檢查已關閉，可以安裝未簽署的擴充功能。
@@ -36,12 +36,12 @@ chromium-ext-tier-refused = 無法安裝
 chromium-ext-item-clean = manifest 和指令碼中沒有偵測到 Chrome 獨有 API。
 chromium-ext-item-permission-hard = 使用 Chrome 獨有權限：{ $permission }
 chromium-ext-item-permission-soft = 使用的權限只被部分支援：{ $permission }
-chromium-ext-item-api-hard = 使用 Firefox 不提供的 API：{ $api }
+chromium-ext-item-api-hard = 使用 Vantage 不提供的 API：{ $api }
 chromium-ext-item-api-soft = 使用的 API 只被部分支援：{ $api }
 chromium-ext-item-api-unknown = 使用無法辨識的 API 命名空間：{ $api }
-chromium-ext-item-sidepanel = sidePanel 會顯示在 Firefox 側邊欄，行為可能不同。
+chromium-ext-item-sidepanel = sidePanel 會顯示在 Vantage 側邊欄，行為可能不同。
 chromium-ext-note-sw = background.service_worker 已改寫為背景指令碼。
-chromium-ext-note-version = 擴充功能版本號已調整為 Firefox 支援的格式。
+chromium-ext-note-version = 擴充功能版本號已調整為 Vantage 支援的格式。
 
 chromium-ext-install = 安裝
 chromium-ext-install-anyway = 仍然安裝
@@ -62,17 +62,18 @@ chromium-ext-status-analyzed = 檢查完成
 chromium-ext-status-failed = 無法讀取檔案
 
 chromium-ext-enable-confirm-title = 啟用 Chrome 擴充功能相容功能？
-chromium-ext-enable-confirm-body = 這會關閉整個瀏覽器的擴充功能簽章檢查，之後任何未簽署擴充功能都能安裝，影響範圍不限於 Chrome 擴充功能。只安裝你信任的檔案。Chrome 擴充功能未經 Mozilla 審核。關閉此功能時，透過它安裝的未簽署擴充功能會被停用。
+chromium-ext-enable-confirm-body = 這會關閉整個瀏覽器的擴充功能簽章檢查，之後任何未簽署擴充功能都能安裝，包括 Chrome 和 Firefox 擴充功能，因此請只安裝你信任的檔案。由於 Chrome 擴充功能沒有 Firefox 擴充功能的簽章，關閉此功能並恢復簽章檢查時，透過它安裝的未簽署擴充功能會被停用。
 chromium-ext-enable-confirm-ok = 關閉簽章檢查並啟用
 
 chromium-ext-disable-confirm-title = 關閉 Chrome 擴充功能相容功能？
-chromium-ext-disable-confirm-body = 擴充功能簽章檢查將恢復。目前記錄了 { $count } 個已安裝的 Chrome 擴充功能；其中的未簽署擴充功能會被停用，直到再次關閉擴充功能簽章檢查。你仍可在 about:addons 中管理它們。
+chromium-ext-disable-confirm-body = 目前記錄了 { $count } 個已安裝的 Chrome 擴充功能；關閉後，其中的未簽署擴充功能會被停用。你仍可在 about:addons 中管理它們。
+chromium-ext-disable-restore-signatures = 恢復擴充功能簽章檢查
 chromium-ext-disable-confirm-ok = 關閉
 
 chromium-ext-confirm-possible-title = 這個擴充功能可能無法完整運作
-chromium-ext-confirm-possible-body = 它使用的一些 Chrome API 在 Firefox 中缺失或只被部分支援。安裝後可能無法運作，或行為不同。仍然安裝嗎？
+chromium-ext-confirm-possible-body = 它使用的一些 Chrome API 在 Vantage 中缺失或只被部分支援。安裝後可能無法運作，或行為不同。仍然安裝嗎？
 chromium-ext-confirm-likely-title = 這個擴充功能很可能不相容
-chromium-ext-confirm-likely-body = 它依賴 Firefox 不提供的 Chrome 獨有 API。安裝後可能無法正常使用，還會在擴充功能清單裡留下一個無法使用的擴充功能。仍要強制安裝嗎？
+chromium-ext-confirm-likely-body = 它依賴 Vantage 不提供的 Chrome 獨有 API。安裝後可能無法正常使用，還會在擴充功能清單裡留下一個無法使用的擴充功能。仍要強制安裝嗎？
 
 chromium-ext-item-importscripts = 使用 importScripts，Vantage 會用相容指令碼模擬。
 chromium-ext-item-sw-lifecycle = 使用 service worker 生命週期 API（skipWaiting/clients.claim），行為可能不同。

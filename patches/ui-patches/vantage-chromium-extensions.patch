@@ -1,9 +1,9 @@
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.css b/browser/base/content/chromium-extensions/chromium-extensions.css
 new file mode 100644
-index 0000000..911da33
+index 0000000..db9aa92
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.css
-@@ -0,0 +1,282 @@
+@@ -0,0 +1,297 @@
 +/* Vantage: Chrome extension compatibility page.
 + * Layout and colors follow Firefox's in-content pages (about:preferences). */
 +
@@ -286,12 +286,27 @@ index 0000000..911da33
 +.modal-box p {
 +  color: var(--text-color-deemphasized);
 +}
++
++.modal-check {
++  display: flex;
++  align-items: center;
++  gap: var(--space-small);
++  margin-block: var(--space-medium);
++}
++
++.modal-check[hidden] {
++  display: none;
++}
++
++.modal-check input {
++  margin: 0;
++}
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.html b/browser/base/content/chromium-extensions/chromium-extensions.html
 new file mode 100644
-index 0000000..1959d39
+index 0000000..dda6925
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.html
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,96 @@
 +<!DOCTYPE html>
 +<!-- This Source Code Form is subject to the terms of the Mozilla Public
 +   - License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -375,6 +390,10 @@ index 0000000..1959d39
 +  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
 +    <h3 id="modalTitle"></h3>
 +    <p id="modalBody"></p>
++    <label id="modalCheckboxRow" class="modal-check" hidden>
++      <input type="checkbox" id="modalCheckbox">
++      <span id="modalCheckboxLabel"></span>
++    </label>
 +    <div class="actions">
 +      <button id="modalCancel"></button>
 +      <button id="modalOk" class="danger"></button>
@@ -386,10 +405,10 @@ index 0000000..1959d39
 +</html>
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.js b/browser/base/content/chromium-extensions/chromium-extensions.js
 new file mode 100644
-index 0000000..d8bf01b
+index 0000000..3feee1e
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.js
-@@ -0,0 +1,1215 @@
+@@ -0,0 +1,1232 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -594,12 +613,20 @@ index 0000000..d8bf01b
 +
 +let modalResolve = null;
 +
-+function showModal({ title, body, ok, cancel }) {
++function showModal({ title, body, ok, cancel, checkbox = null }) {
 +  $("modalTitle").textContent = title;
 +  $("modalBody").textContent = body;
 +  $("modalOk").textContent = ok;
 +  $("modalCancel").textContent = cancel;
 +  $("modalOk").className = "primary";
++  const checkRow = $("modalCheckboxRow");
++  if (checkbox) {
++    $("modalCheckboxLabel").textContent = checkbox.label;
++    $("modalCheckbox").checked = checkbox.checked !== false;
++    checkRow.hidden = false;
++  } else {
++    checkRow.hidden = true;
++  }
 +  $("modal").hidden = false;
 +  $("modalOk").focus();
 +  return new Promise(resolve => {
@@ -1550,10 +1577,12 @@ index 0000000..d8bf01b
 +      refreshState();
 +      return;
 +    }
-+    Services.prefs.setBoolPref(
-+      PREF.prevSigning,
-+      Services.prefs.getBoolPref(PREF.signatures, true)
-+    );
++    if (!Services.prefs.prefHasUserValue(PREF.prevSigning)) {
++      Services.prefs.setBoolPref(
++        PREF.prevSigning,
++        Services.prefs.getBoolPref(PREF.signatures, true)
++      );
++    }
 +    Services.prefs.setBoolPref(PREF.signatures, false);
 +    Services.prefs.setBoolPref(PREF.enabled, true);
 +  } else {
@@ -1565,14 +1594,21 @@ index 0000000..d8bf01b
 +      }),
 +      ok: await l10n("chromium-ext-disable-confirm-ok"),
 +      cancel: await l10n("chromium-ext-cancel"),
++      checkbox: {
++        label: await l10n("chromium-ext-disable-restore-signatures"),
++        checked: true,
++      },
 +    });
 +    if (!ok) {
 +      refreshState();
 +      return;
 +    }
++    const restoreSignatures = $("modalCheckbox").checked;
 +    Services.prefs.setBoolPref(PREF.enabled, false);
-+    const prev = Services.prefs.getBoolPref(PREF.prevSigning, true);
-+    Services.prefs.setBoolPref(PREF.signatures, prev);
++    if (restoreSignatures) {
++      const prev = Services.prefs.getBoolPref(PREF.prevSigning, true);
++      Services.prefs.setBoolPref(PREF.signatures, prev);
++    }
 +  }
 +  refreshState();
 +}
@@ -1648,10 +1684,10 @@ index 3f484f2..e99527b 100644
      'preferences',
 diff --git a/browser/locales/en-US/browser/chromium-extensions.ftl b/browser/locales/en-US/browser/chromium-extensions.ftl
 new file mode 100644
-index 0000000..546af24
+index 0000000..5eb032c
 --- /dev/null
 +++ b/browser/locales/en-US/browser/chromium-extensions.ftl
-@@ -0,0 +1,78 @@
+@@ -0,0 +1,79 @@
 +# This Source Code Form is subject to the terms of the Mozilla Public
 +# License, v. 2.0. If a copy of the MPL was not distributed with this
 +# file, You can obtain one at http://mozilla.org/MPL/2.0/.
@@ -1659,12 +1695,12 @@ index 0000000..546af24
 +chromium-ext-window-title = Chrome extension compatibility
 +
 +chromium-ext-heading = Chrome extension compatibility
-+chromium-ext-intro = Import a Chrome extension (.crx or .zip) and install it as an unsigned Firefox add-on. This feature is experimental: only part of the Chrome API is supported, and some extensions will not work after installation.
++chromium-ext-intro = Import a Chrome extension (.crx or .zip) and install it as an unsigned Firefox add-on. This feature is experimental: only part of the Chrome API is supported, and some extensions may not work after installation.
 +chromium-ext-warning-title = Read this before enabling
 +chromium-ext-warning-signatures = Enabling this feature turns off add-on signature checks for the whole browser, not just for Chrome extensions.
 +chromium-ext-warning-trust = Only install files you trust. Chrome extensions are not reviewed by Mozilla.
 +chromium-ext-warning-experimental = Compatibility is limited. Some features may stop working or behave differently, without any notice.
-+chromium-ext-warning-disable = If you turn the feature off later, unsigned extensions installed through it will be disabled.
++chromium-ext-warning-disable = When you turn the feature off, you can choose whether to restore add-on signature checks. If you restore them, unsigned extensions installed through this feature will be disabled.
 +chromium-ext-enable = Enable Chrome extension compatibility (experimental)
 +chromium-ext-sign-on = Add-on signature checks are still on. Unsigned extensions cannot be installed.
 +chromium-ext-sign-off = Add-on signature checks are off. Unsigned extensions can be installed.
@@ -1690,12 +1726,12 @@ index 0000000..546af24
 +chromium-ext-item-clean = No Chrome-only APIs were detected in the manifest or scripts.
 +chromium-ext-item-permission-hard = Uses a Chrome-only permission: { $permission }
 +chromium-ext-item-permission-soft = Uses a permission that is only partly supported: { $permission }
-+chromium-ext-item-api-hard = Uses an API Firefox does not provide: { $api }
++chromium-ext-item-api-hard = Uses an API Vantage does not provide: { $api }
 +chromium-ext-item-api-soft = Uses an API that is only partly supported: { $api }
 +chromium-ext-item-api-unknown = Uses an unrecognized API namespace: { $api }
-+chromium-ext-item-sidepanel = sidePanel appears in the Firefox sidebar; its behavior may differ.
++chromium-ext-item-sidepanel = sidePanel appears in the Vantage sidebar; its behavior may differ.
 +chromium-ext-note-sw = background.service_worker was rewritten as a background script.
-+chromium-ext-note-version = The extension version was adjusted to a format Firefox accepts.
++chromium-ext-note-version = The extension version was adjusted to a format Vantage accepts.
 +
 +chromium-ext-install = Install
 +chromium-ext-install-anyway = Install anyway
@@ -1716,17 +1752,18 @@ index 0000000..546af24
 +chromium-ext-status-failed = Cannot read file
 +
 +chromium-ext-enable-confirm-title = Enable Chrome extension compatibility?
-+chromium-ext-enable-confirm-body = This turns off add-on signature checks for the entire browser. Any unsigned add-on can then be installed, not limited to Chrome extensions. Only install files you trust. Chrome extensions are not reviewed by Mozilla. If you disable this feature, unsigned add-ons installed through it will be disabled.
++chromium-ext-enable-confirm-body = This turns off add-on signature checks for the entire browser. Any unsigned extension can then be installed, including Chrome and Firefox extensions, so only install files you trust. Because Chrome extensions do not have Firefox extension signatures, unsigned extensions installed through this feature will be disabled when you turn it off and restore signature checks.
 +chromium-ext-enable-confirm-ok = Turn off signature checks and enable
 +
 +chromium-ext-disable-confirm-title = Disable Chrome extension compatibility?
-+chromium-ext-disable-confirm-body = Add-on signature checks will be restored. { $count } installed Chrome extensions are recorded; unsigned ones will be disabled until add-on signature checks are turned off again. You can still manage them in about:addons.
++chromium-ext-disable-confirm-body = { $count } installed Chrome extensions are recorded. Unsigned ones will be disabled when you turn this feature off. You can still manage them in about:addons.
++chromium-ext-disable-restore-signatures = Restore add-on signature checks
 +chromium-ext-disable-confirm-ok = Disable
 +
 +chromium-ext-confirm-possible-title = This extension may not work fully
-+chromium-ext-confirm-possible-body = Some Chrome APIs it uses are missing or only partly supported in Firefox. It may install but fail to work, or behave differently. Install it anyway?
++chromium-ext-confirm-possible-body = Some Chrome APIs it uses are missing or only partly supported in Vantage. It may install but fail to work, or behave differently. Install it anyway?
 +chromium-ext-confirm-likely-title = This extension is likely incompatible
-+chromium-ext-confirm-likely-body = It relies on Chrome-only APIs that Firefox does not provide. Installing it will probably not give you a working extension and may leave a non-working extension in your add-on list. Force install anyway?
++chromium-ext-confirm-likely-body = It relies on Chrome-only APIs that Vantage does not provide. Installing it will probably not give you a working extension and may leave a non-working extension in your add-on list. Force install anyway?
 +
 +chromium-ext-item-importscripts = Uses importScripts, which Vantage emulates with a compatibility script.
 +chromium-ext-item-sw-lifecycle = Uses service-worker lifecycle APIs (skipWaiting/clients.claim); behavior may differ.
