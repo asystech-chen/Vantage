@@ -1798,6 +1798,14 @@ var gLibrewolfPane = {
     if (onboardingBtn) {
       onboardingBtn.addEventListener("command", () => openTab("about:onboarding"));
     }
+    let whatsnewBtn = document.getElementById(
+      "vantage-about-whatsnew-button"
+    );
+    if (whatsnewBtn) {
+      whatsnewBtn.addEventListener("command", () =>
+        openTab("about:onboarding#whatsnew")
+      );
+    }
 
     // 检查更新（与 aboutDialog 一致：拉 releases.json 对比版本）
     let statusEl = document.getElementById("vantage-about-update-status");

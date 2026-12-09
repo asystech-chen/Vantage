@@ -894,10 +894,10 @@ index 0000000..4ec7a28
 +</html>
 diff --git a/browser/base/content/onboarding/onboarding.js b/browser/base/content/onboarding/onboarding.js
 new file mode 100644
-index 0000000..b69c930
+index 0000000..ecfd5dc
 --- /dev/null
 +++ b/browser/base/content/onboarding/onboarding.js
-@@ -0,0 +1,617 @@
+@@ -0,0 +1,618 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -988,7 +988,8 @@ index 0000000..b69c930
 +  .map(id => id.trim())
 +  .filter(Boolean);
 +const IS_WHATS_NEW =
-+  COMPLETED_TOURS.includes("v1") && !COMPLETED_TOURS.includes(CURRENT_TOUR);
++  location.hash === "#whatsnew" ||
++  (COMPLETED_TOURS.includes("v1") && !COMPLETED_TOURS.includes(CURRENT_TOUR));
 +const screens = Array.from(
 +  document.querySelectorAll(".screen[data-screen]")
 +).filter(screen =>

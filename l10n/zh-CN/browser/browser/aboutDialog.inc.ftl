@@ -4,3 +4,4 @@ changelog-link = 新版变化
 github-link = GitHub
 
 vantage-onboarding-button = 重新查看新手引导
+vantage-whatsnew-button = 查看新功能

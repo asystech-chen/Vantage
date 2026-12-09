@@ -4,3 +4,4 @@ changelog-link = What's New
 github-link = GitHub
 
 vantage-onboarding-button = Reopen setup guide
+vantage-whatsnew-button = See what's new
