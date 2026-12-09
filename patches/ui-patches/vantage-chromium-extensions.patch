@@ -414,10 +414,10 @@ index 0000000..ff35159
 +</html>
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.js b/browser/base/content/chromium-extensions/chromium-extensions.js
 new file mode 100644
-index 0000000..f20a244
+index 0000000..dc35a8e
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.js
-@@ -0,0 +1,1187 @@
+@@ -0,0 +1,1188 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -882,7 +882,8 @@ index 0000000..f20a244
 +  ) {
 +    return false;
 +  }
-+  return name
++  const trimmed = name.endsWith("/") ? name.slice(0, -1) : name;
++  return trimmed
 +    .split("/")
 +    .every(part => part && part !== "." && part !== "..");
 +}
