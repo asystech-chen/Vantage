@@ -1,270 +1,277 @@
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.css b/browser/base/content/chromium-extensions/chromium-extensions.css
 new file mode 100644
-index 0000000..9689bb5
+index 0000000..7b21097
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.css
-@@ -0,0 +1,255 @@
-+/* Vantage: Chrome extension compatibility page. */
+@@ -0,0 +1,262 @@
++/* Vantage: Chrome extension compatibility page.
++ * Uses the same in-content design tokens as about:preferences. */
 +
-+:root {
-+  --bg: #f6f7f9;
-+  --surface: #ffffff;
-+  --surface-2: #f0f3f7;
-+  --text: #1b1f27;
-+  --text-2: #5b6473;
-+  --border: #dde2ea;
-+  --accent: #3b82f6;
-+  --accent-hover: #2563eb;
-+  --accent-soft: #eef4ff;
-+  --danger: #c0362c;
-+  --danger-soft: #fdeeed;
-+  --warn: #9a6700;
-+  --warn-soft: #fff8e1;
-+  --ok: #1a7f45;
-+  --ok-soft: #e9f7ef;
-+  --radius: 12px;
-+  --shadow: 0 1px 2px rgba(20, 30, 50, 0.06), 0 8px 24px rgba(20, 30, 50, 0.06);
++* {
++  box-sizing: border-box;
 +}
 +
-+@media (prefers-color-scheme: dark) {
-+  :root {
-+    --bg: #171a20;
-+    --surface: #20242c;
-+    --surface-2: #262b34;
-+    --text: #eef1f6;
-+    --text-2: #a8b1c0;
-+    --border: #363d49;
-+    --accent: #6ea8fe;
-+    --accent-hover: #8bbaff;
-+    --accent-soft: #23324a;
-+    --danger: #ff8a80;
-+    --danger-soft: #3a2323;
-+    --warn: #ffd166;
-+    --warn-soft: #3a3320;
-+    --ok: #7ee2a8;
-+    --ok-soft: #1f3629;
-+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.3);
-+  }
-+}
-+
-+* { box-sizing: border-box; }
-+
-+html, body {
++html,
++body {
 +  margin: 0;
 +  padding: 0;
-+  background: var(--bg);
-+  color: var(--text);
-+  font: 14px/1.55 -apple-system, "Segoe UI", "Noto Sans SC", "Microsoft YaHei", sans-serif;
 +}
 +
-+body { min-height: 100vh; }
++body {
++  min-height: 100vh;
++  background-color: var(--background-color-canvas);
++  color: var(--text-color);
++}
 +
 +.app {
-+  max-width: 900px;
++  max-width: 920px;
 +  margin: 0 auto;
-+  padding: 0 24px 56px;
++  padding: var(--space-large);
++  padding-block-end: calc(var(--space-large) * 2);
 +}
 +
 +.topbar {
 +  display: flex;
 +  align-items: center;
-+  gap: 12px;
-+  padding: 18px 0 10px;
++  gap: var(--space-small);
++  margin-block-end: var(--space-large);
 +}
 +
 +.brand {
 +  display: flex;
 +  align-items: center;
-+  gap: 10px;
++  gap: var(--space-small);
 +  font-weight: 600;
-+  letter-spacing: 0.2px;
 +}
 +
-+.brand img { width: 26px; height: 26px; border-radius: 6px; }
-+.brand small {
-+  color: var(--text-2);
-+  font-weight: 500;
-+  padding-left: 8px;
-+  border-left: 1px solid var(--border);
++.brand img {
++  width: 24px;
++  height: 24px;
 +}
-+.spacer { flex: 1; }
++
++.brand small {
++  color: var(--text-color-deemphasized);
++  font-weight: normal;
++  padding-inline-start: var(--space-small);
++  border-inline-start: 1px solid var(--border-color);
++}
++
++.spacer {
++  flex: 1;
++}
 +
 +.pill {
-+  font-size: 12px;
-+  padding: 4px 10px;
++  font-size: var(--font-size-small);
++  padding: 2px var(--space-small);
++  border: 1px solid var(--border-color);
 +  border-radius: 999px;
-+  border: 1px solid var(--border);
-+  color: var(--text-2);
-+  background: var(--surface);
++  color: var(--text-color-deemphasized);
++  background-color: var(--background-color-box);
 +}
++
 +.pill.on {
-+  color: var(--ok);
-+  border-color: color-mix(in srgb, var(--ok) 40%, var(--border));
-+  background: var(--ok-soft);
-+}
-+.pill.off {
-+  color: var(--text-2);
++  color: var(--text-color);
++  background-color: var(--background-color-success);
 +}
 +
 +.card {
-+  background: var(--surface);
-+  border: 1px solid var(--border);
-+  border-radius: var(--radius);
-+  box-shadow: var(--shadow);
-+  padding: 22px 24px;
-+  margin-top: 16px;
++  background-color: var(--background-color-box);
++  border: 1px solid var(--border-color);
++  border-radius: var(--border-radius-medium);
++  padding: var(--card-padding);
++  margin-block-start: var(--space-large);
 +}
 +
-+.hero {
-+  background:
-+    radial-gradient(1200px 200px at 15% -80px, var(--accent-soft), transparent 70%),
-+    var(--surface);
++h1 {
++  font-size: 1.4em;
++  margin-block: 0 var(--space-small);
 +}
 +
-+h1 { font-size: 22px; line-height: 1.3; margin: 0 0 8px; }
-+h2 { font-size: 16px; margin: 0 0 8px; }
-+h3 { font-size: 16px; margin: 0 0 10px; }
++h2 {
++  font-size: 1.2em;
++  margin-block: 0 var(--space-small);
++}
 +
-+.lead { color: var(--text-2); margin: 0 0 16px; }
++h3 {
++  font-size: 1.1em;
++  margin-block: 0 var(--space-small);
++}
++
++p {
++  margin-block: 0 var(--space-small);
++}
++
++.lead,
++.hint {
++  color: var(--text-color-deemphasized);
++}
++
++.hint {
++  font-size: var(--font-size-small);
++}
 +
 +.warning {
-+  background: var(--warn-soft);
-+  border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--border));
-+  border-radius: 10px;
-+  padding: 12px 14px;
-+  margin: 0 0 16px;
-+  color: var(--text);
-+  font-size: 13px;
++  background-color: var(--background-color-warning);
++  border: 1px solid var(--border-color);
++  border-radius: var(--border-radius-medium);
++  padding: var(--space-small) var(--space-medium);
++  margin-block: var(--space-medium);
 +}
-+.warning strong { display: block; margin-bottom: 6px; color: var(--warn); }
-+.warning ul { margin: 0; padding-left: 20px; }
-+.warning li { margin: 3px 0; }
++
++.warning strong {
++  display: block;
++  margin-block-end: var(--space-xsmall);
++}
++
++.warning ul {
++  margin: 0;
++  padding-inline-start: 1.5em;
++}
++
++.warning li {
++  margin-block: 2px;
++}
 +
 +.switch-row {
 +  display: flex;
 +  align-items: center;
-+  gap: 10px;
++  gap: var(--space-small);
 +  font-weight: 600;
 +  cursor: pointer;
 +  user-select: none;
 +}
-+.switch-row input {
-+  width: 18px;
-+  height: 18px;
-+  accent-color: var(--accent);
-+}
 +
-+.hint { color: var(--text-2); font-size: 12.5px; margin: 8px 0 0; }
++.switch-row input {
++  width: auto;
++  margin: 0;
++}
 +
 +.actions {
 +  display: flex;
-+  gap: 10px;
++  gap: var(--space-small);
 +  flex-wrap: wrap;
-+  margin-top: 16px;
++  margin-block-start: var(--space-medium);
 +}
-+
-+button {
-+  font: inherit;
-+  border-radius: 8px;
-+  border: 1px solid var(--border);
-+  background: var(--surface-2);
-+  color: var(--text);
-+  padding: 8px 16px;
-+  cursor: pointer;
-+}
-+button:hover { background: color-mix(in srgb, var(--surface-2) 70%, var(--border)); }
-+button.primary {
-+  background: var(--accent);
-+  border-color: var(--accent);
-+  color: #fff;
-+}
-+button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-+button.danger {
-+  background: var(--danger);
-+  border-color: var(--danger);
-+  color: #fff;
-+}
-+button.danger:hover { filter: brightness(1.08); }
-+button:disabled { opacity: 0.55; cursor: default; }
 +
 +.tier {
-+  border-radius: 10px;
-+  padding: 12px 14px;
++  border: 1px solid var(--border-color);
++  border-radius: var(--border-radius-medium);
++  padding: var(--space-small) var(--space-medium);
 +  font-weight: 600;
-+  margin: 10px 0 12px;
-+  border: 1px solid var(--border);
++  margin-block: var(--space-small) var(--space-medium);
++  color: var(--text-color);
 +}
-+.tier.almost { color: var(--ok); background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 40%, var(--border)); }
-+.tier.possible { color: var(--warn); background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 40%, var(--border)); }
-+.tier.likely { color: var(--danger); background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
 +
-+.report-list, .installed-list {
++.tier.almost {
++  border-inline-start: 4px solid var(--icon-color-success);
++}
++
++.tier.possible {
++  border-inline-start: 4px solid var(--icon-color-warning);
++}
++
++.tier.likely {
++  border-inline-start: 4px solid var(--text-color-error);
++}
++
++.report-list,
++.installed-list {
 +  list-style: none;
 +  margin: 0;
 +  padding: 0;
 +}
++
 +.report-list li {
-+  padding: 7px 0;
-+  border-top: 1px solid var(--border);
 +  display: flex;
-+  gap: 8px;
 +  align-items: flex-start;
-+  font-size: 13px;
++  gap: var(--space-small);
++  padding-block: var(--space-xsmall);
++  border-block-start: 1px solid var(--border-color);
 +}
-+.report-list li:first-child { border-top: none; }
++
++.report-list li:first-child,
++.installed-list li:first-child {
++  border-block-start: none;
++}
++
 +.report-list .dot {
++  flex: none;
 +  width: 8px;
 +  height: 8px;
++  margin-block-start: 0.5em;
 +  border-radius: 50%;
-+  margin-top: 6px;
-+  flex: none;
-+  background: var(--text-2);
++  background-color: var(--text-color-deemphasized);
 +}
-+.report-list .dot.hard { background: var(--danger); }
-+.report-list .dot.soft { background: var(--warn); }
-+.report-list .dot.note { background: var(--accent); }
++
++.report-list .dot.hard {
++  background-color: var(--text-color-error);
++}
++
++.report-list .dot.soft {
++  background-color: var(--icon-color-warning);
++}
++
++.report-list .dot.note {
++  background-color: var(--color-accent-primary);
++}
 +
 +.installed-list li {
 +  display: flex;
 +  align-items: center;
-+  gap: 10px;
-+  padding: 9px 0;
-+  border-top: 1px solid var(--border);
-+  font-size: 13px;
++  gap: var(--space-small);
++  padding-block: var(--space-xsmall);
++  border-block-start: 1px solid var(--border-color);
 +}
-+.installed-list li:first-child { border-top: none; }
-+.installed-list .name { font-weight: 600; }
-+.installed-list .meta { color: var(--text-2); }
-+.installed-list .state { margin-left: auto; font-size: 12px; color: var(--text-2); }
++
++.installed-list .name {
++  font-weight: 600;
++}
++
++.installed-list .meta,
++.installed-list .state {
++  color: var(--text-color-deemphasized);
++  font-size: var(--font-size-small);
++}
++
++.installed-list .state {
++  margin-inline-start: auto;
++}
 +
 +.modal {
 +  position: fixed;
 +  inset: 0;
-+  background: rgba(10, 14, 22, 0.45);
++  z-index: 10;
 +  display: flex;
 +  align-items: center;
 +  justify-content: center;
-+  padding: 24px;
-+  z-index: 10;
++  padding: var(--space-large);
++  background-color: color-mix(in srgb, var(--color-black) 40%, transparent);
 +}
-+.modal[hidden] { display: none; }
++
++.modal[hidden] {
++  display: none;
++}
++
 +.modal-box {
-+  background: var(--surface);
-+  border: 1px solid var(--border);
-+  border-radius: var(--radius);
-+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
-+  max-width: 520px;
 +  width: 100%;
-+  padding: 22px 24px;
++  max-width: 520px;
++  padding: var(--card-padding);
++  background-color: var(--background-color-box);
++  border: 1px solid var(--border-color);
++  border-radius: var(--border-radius-medium);
++  box-shadow: var(--panel-shadow, 0 2px 14px rgba(0, 0, 0, 0.2));
 +  white-space: pre-line;
 +}
-+.modal-box p { color: var(--text-2); font-size: 13px; }
++
++.modal-box p {
++  color: var(--text-color-deemphasized);
++}
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.html b/browser/base/content/chromium-extensions/chromium-extensions.html
 new file mode 100644
-index 0000000..1ee7aac
+index 0000000..a18406b
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.html
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,91 @@
 +<!DOCTYPE html>
 +<!-- This Source Code Form is subject to the terms of the Mozilla Public
 +   - License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -274,6 +281,8 @@ index 0000000..1ee7aac
 +  <meta charset="utf-8">
 +  <title data-l10n-id="chromium-ext-window-title"></title>
 +  <link rel="localization" href="browser/chromium-extensions.ftl">
++  <link rel="stylesheet" href="chrome://global/skin/global.css">
++  <link rel="stylesheet" href="chrome://global/skin/in-content/common.css">
 +  <link rel="stylesheet" href="chrome://browser/content/chromium-extensions/chromium-extensions.css">
 +  <script src="chrome://browser/content/chromium-extensions/chromium-extensions.js" defer></script>
 +</head>
@@ -291,7 +300,7 @@ index 0000000..1ee7aac
 +  </header>
 +
 +  <main>
-+    <section class="card hero">
++    <section class="card">
 +      <h1 data-l10n-id="chromium-ext-heading"></h1>
 +      <p class="lead" data-l10n-id="chromium-ext-intro"></p>
 +
@@ -356,7 +365,7 @@ index 0000000..1ee7aac
 +</html>
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.js b/browser/base/content/chromium-extensions/chromium-extensions.js
 new file mode 100644
-index 0000000..3436569
+index 0000000..47268a4
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.js
 @@ -0,0 +1,1117 @@
@@ -564,12 +573,12 @@ index 0000000..3436569
 +
 +let modalResolve = null;
 +
-+function showModal({ title, body, ok, cancel, danger = true }) {
++function showModal({ title, body, ok, cancel }) {
 +  $("modalTitle").textContent = title;
 +  $("modalBody").textContent = body;
 +  $("modalOk").textContent = ok;
 +  $("modalCancel").textContent = cancel;
-+  $("modalOk").className = danger ? "danger" : "primary";
++  $("modalOk").className = "primary";
 +  $("modal").hidden = false;
 +  $("modalOk").focus();
 +  return new Promise(resolve => {
