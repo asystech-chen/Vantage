@@ -1635,7 +1635,7 @@ index 3f484f2..e99527b 100644
      'preferences',
 diff --git a/browser/locales/en-US/browser/chromium-extensions.ftl b/browser/locales/en-US/browser/chromium-extensions.ftl
 new file mode 100644
-index 0000000..a39d50f
+index 0000000..6c4c707
 --- /dev/null
 +++ b/browser/locales/en-US/browser/chromium-extensions.ftl
 @@ -0,0 +1,77 @@
@@ -1646,18 +1646,18 @@ index 0000000..a39d50f
 +chromium-ext-window-title = Chrome extension compatibility
 +
 +chromium-ext-heading = Chrome extension compatibility
-+chromium-ext-intro = Import a Chrome extension (.crx or .zip) and install it as an unsigned Firefox add-on. Experimental: only part of the Chrome API is available, and some extensions will not work fully.
++chromium-ext-intro = Import a Chrome extension (.crx or .zip) and install it as an unsigned Firefox add-on. This feature is experimental: only part of the Chrome API is supported, and some extensions will not work after installation.
 +chromium-ext-warning-title = Read this before enabling
 +chromium-ext-warning-signatures = Enabling this feature turns off add-on signature checks for the whole browser, not just for Chrome extensions.
 +chromium-ext-warning-trust = Only install files you trust. Chrome extensions are not reviewed by Mozilla.
-+chromium-ext-warning-experimental = Compatibility is limited. Some features may silently do nothing or behave differently.
-+chromium-ext-warning-disable = If you turn the feature off later, unsigned add-ons installed through it will be disabled.
++chromium-ext-warning-experimental = Compatibility is limited. Some features may stop working or behave differently, without any notice.
++chromium-ext-warning-disable = If you turn the feature off later, unsigned extensions installed through it will be disabled.
 +chromium-ext-enable = Enable Chrome extension compatibility (experimental)
 +chromium-ext-sign-on = Add-on signature checks are still on. Unsigned extensions cannot be installed.
 +chromium-ext-sign-off = Add-on signature checks are off. Unsigned extensions can be installed.
 +
 +chromium-ext-import-heading = Import an extension
-+chromium-ext-import-desc = Choose a .crx file, or a .zip of an unpacked extension. Vantage will inspect it before installing.
++chromium-ext-import-desc = Choose a .crx file, or a .zip of the extension directory. Vantage will inspect it before installing.
 +chromium-ext-pick = Choose file…
 +chromium-ext-drop-hint = Or drag a .crx or .zip file onto this page.
 +chromium-ext-drop-overlay = Drop to inspect the extension
@@ -1679,9 +1679,9 @@ index 0000000..a39d50f
 +chromium-ext-item-api-hard = Uses an API Firefox does not provide: { $api }
 +chromium-ext-item-api-soft = Uses an API that is only partly supported: { $api }
 +chromium-ext-item-api-unknown = Uses an unrecognized API namespace: { $api }
-+chromium-ext-item-sidepanel = sidePanel was mapped to the Firefox sidebar; its behavior may differ.
++chromium-ext-item-sidepanel = sidePanel appears in the Firefox sidebar; its behavior may differ.
 +chromium-ext-note-sw = background.service_worker was rewritten as a background script.
-+chromium-ext-note-version = The extension version was normalized to a Firefox-compatible format.
++chromium-ext-note-version = The extension version was adjusted to a format Firefox accepts.
 +
 +chromium-ext-install = Install
 +chromium-ext-install-anyway = Install anyway
@@ -1690,29 +1690,29 @@ index 0000000..a39d50f
 +chromium-ext-cancel = Cancel
 +chromium-ext-failed-heading = This file cannot be installed
 +chromium-ext-installed-ok = Installed { $name }. Manage it in about:addons.
-+chromium-ext-error-signatures-on = Add-on signature checks are still on. Turn the feature off and on again, or set xpinstall.signatures.required to false in about:config.
-+chromium-ext-error-conflict = An add-on with the same ID is already installed (version { $version }). Uninstall it in about:addons first, then install this file again.
++chromium-ext-error-signatures-on = Add-on signature checks are still on. Turn this feature off and on again, or set xpinstall.signatures.required to false in about:config.
++chromium-ext-error-conflict = The same extension is already installed (version { $version }). Uninstall it in about:addons first, then install this file again.
 +chromium-ext-error-install = Installation failed: { $error }
 +
 +chromium-ext-status-enabled = Enabled
 +chromium-ext-status-disabled = Not enabled
-+chromium-ext-status-sign-on = Signature checks on
++chromium-ext-status-sign-on = Add-on signature checks on
 +chromium-ext-status-parsing = Reading file…
-+chromium-ext-status-analyzed = Analysis complete
++chromium-ext-status-analyzed = Check complete
 +chromium-ext-status-failed = Cannot read file
 +
 +chromium-ext-enable-confirm-title = Enable Chrome extension compatibility?
-+chromium-ext-enable-confirm-body = This turns off add-on signature checks for the entire browser. Any unsigned add-on can then be installed, not only Chrome extensions. Only install files you trust. Chrome extensions are not reviewed by Mozilla. If you disable this feature, unsigned add-ons installed through it will be disabled.
++chromium-ext-enable-confirm-body = This turns off add-on signature checks for the entire browser. Any unsigned add-on can then be installed, not limited to Chrome extensions. Only install files you trust. Chrome extensions are not reviewed by Mozilla. If you disable this feature, unsigned add-ons installed through it will be disabled.
 +chromium-ext-enable-confirm-ok = Turn off signature checks and enable
 +
 +chromium-ext-disable-confirm-title = Disable Chrome extension compatibility?
-+chromium-ext-disable-confirm-body = Add-on signature checks will be restored. { $count } installed Chrome extensions are recorded; unsigned ones will be disabled until signature checks are turned off again. You can still manage them in about:addons.
++chromium-ext-disable-confirm-body = Add-on signature checks will be restored. { $count } installed Chrome extensions are recorded; unsigned ones will be disabled until add-on signature checks are turned off again. You can still manage them in about:addons.
 +chromium-ext-disable-confirm-ok = Disable
 +
 +chromium-ext-confirm-possible-title = This extension may not work fully
 +chromium-ext-confirm-possible-body = Some Chrome APIs it uses are missing or only partly supported in Firefox. It may install but fail to work, or behave differently. Install it anyway?
 +chromium-ext-confirm-likely-title = This extension is likely incompatible
-+chromium-ext-confirm-likely-body = It relies on Chrome-only APIs that Firefox does not provide. Installing it will probably not give you a working extension and may leave a broken add-on behind. Force install anyway?
++chromium-ext-confirm-likely-body = It relies on Chrome-only APIs that Firefox does not provide. Installing it will probably not give you a working extension and may leave a non-working extension in your add-on list. Force install anyway?
 +
-+chromium-ext-item-importscripts = Uses importScripts, which Vantage emulates with a compatibility shim.
++chromium-ext-item-importscripts = Uses importScripts, which Vantage emulates with a compatibility script.
 +chromium-ext-item-sw-lifecycle = Uses service-worker lifecycle APIs (skipWaiting/clients.claim); behavior may differ.

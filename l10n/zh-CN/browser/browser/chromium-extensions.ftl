@@ -5,18 +5,18 @@
 chromium-ext-window-title = Chrome 扩展兼容
 
 chromium-ext-heading = Chrome 扩展兼容
-chromium-ext-intro = 导入 .crx 或 .zip 格式的 Chrome 扩展，以未签名的 Firefox 扩展形式安装。实验功能，仅支持部分 Chrome API，部分扩展无法完整工作。
+chromium-ext-intro = 导入 .crx 或 .zip 格式的 Chrome 扩展，以未签名的 Firefox 扩展形式安装。此功能仍在实验阶段，只支持部分 Chrome API，部分扩展安装后无法正常工作。
 chromium-ext-warning-title = 启用前请阅读
-chromium-ext-warning-signatures = 启用后会关闭整个浏览器的扩展签名校验，不只是 Chrome 扩展。
+chromium-ext-warning-signatures = 启用后会关闭整个浏览器的扩展签名校验，影响范围不限于 Chrome 扩展。
 chromium-ext-warning-trust = 只安装你信任的文件。Chrome 扩展未经 Mozilla 审核。
-chromium-ext-warning-experimental = 兼容性有限，部分功能可能无提示地失效或表现不同。
-chromium-ext-warning-disable = 关闭此功能后，通过它安装的未签名扩展会被禁用。
-chromium-ext-enable = 启用 Chrome 扩展兼容（实验功能）
+chromium-ext-warning-experimental = 兼容性有限，部分功能可能失效或表现不同，且不会给出提示。
+chromium-ext-warning-disable = 关闭此功能后，此前通过它安装的未签名扩展会被禁用。
+chromium-ext-enable = 启用 Chrome 扩展兼容功能（实验功能）
 chromium-ext-sign-on = 扩展签名校验仍开启，无法安装未签名扩展。
 chromium-ext-sign-off = 扩展签名校验已关闭，可以安装未签名的扩展。
 
 chromium-ext-import-heading = 导入扩展
-chromium-ext-import-desc = 选择 .crx 文件，或解包后的 .zip。Vantage 会先检查再安装。
+chromium-ext-import-desc = 选择 .crx 文件，或扩展目录打包成的 .zip 文件。Vantage 会先检查再安装。
 chromium-ext-pick = 选择文件…
 chromium-ext-drop-hint = 也可以把 .crx 或 .zip 文件拖到此页面。
 chromium-ext-drop-overlay = 松开以检查扩展
@@ -32,15 +32,15 @@ chromium-ext-tier-almost = 兼容良好
 chromium-ext-tier-possible = 部分兼容
 chromium-ext-tier-likely = 很可能不兼容
 chromium-ext-tier-refused = 无法安装
-chromium-ext-item-clean = 清单和脚本中没有检测到 Chrome 独有 API。
+chromium-ext-item-clean = manifest 和脚本中没有检测到 Chrome 独有 API。
 chromium-ext-item-permission-hard = 使用 Chrome 独有权限：{ $permission }
 chromium-ext-item-permission-soft = 使用的权限只被部分支持：{ $permission }
 chromium-ext-item-api-hard = 使用 Firefox 不提供的 API：{ $api }
 chromium-ext-item-api-soft = 使用的 API 只被部分支持：{ $api }
 chromium-ext-item-api-unknown = 使用无法识别的 API 命名空间：{ $api }
-chromium-ext-item-sidepanel = sidePanel 已映射到 Firefox 侧栏，行为可能不同。
+chromium-ext-item-sidepanel = sidePanel 会显示在 Firefox 侧边栏，行为可能不同。
 chromium-ext-note-sw = background.service_worker 已改写为后台脚本。
-chromium-ext-note-version = 扩展版本号已规范化为 Firefox 可接受的形式。
+chromium-ext-note-version = 扩展版本号已调整为 Firefox 支持的格式。
 
 chromium-ext-install = 安装
 chromium-ext-install-anyway = 仍然安装
@@ -49,29 +49,29 @@ chromium-ext-installing = 正在安装…
 chromium-ext-cancel = 取消
 chromium-ext-failed-heading = 这个文件无法安装
 chromium-ext-installed-ok = 已安装 { $name }。可在 about:addons 中管理。
-chromium-ext-error-signatures-on = 扩展签名校验仍开启。请关闭此功能再重新启用，或在 about:config 中把 xpinstall.signatures.required 设为 false。
-chromium-ext-error-conflict = 已安装同 ID 的扩展（版本 { $version }）。请先在 about:addons 中卸载，再重新安装此文件。
+chromium-ext-error-signatures-on = 扩展签名校验仍开启。请先关闭此功能，再重新开启，或在 about:config 中把 xpinstall.signatures.required 设为 false。
+chromium-ext-error-conflict = 已安装同一个扩展（版本 { $version }）。请先在 about:addons 中卸载，再重新安装此文件。
 chromium-ext-error-install = 安装失败：{ $error }
 
 chromium-ext-status-enabled = 已启用
 chromium-ext-status-disabled = 未启用
-chromium-ext-status-sign-on = 签名校验开启
+chromium-ext-status-sign-on = 扩展签名校验开启
 chromium-ext-status-parsing = 正在读取文件…
-chromium-ext-status-analyzed = 分析完成
+chromium-ext-status-analyzed = 检查完成
 chromium-ext-status-failed = 无法读取文件
 
-chromium-ext-enable-confirm-title = 启用 Chrome 扩展兼容？
-chromium-ext-enable-confirm-body = 这会关闭整个浏览器的扩展签名校验，之后任何未签名扩展都能安装，不只 Chrome 扩展。只安装你信任的文件。Chrome 扩展未经 Mozilla 审核。关闭此功能时，通过它安装的未签名扩展会被禁用。
+chromium-ext-enable-confirm-title = 启用 Chrome 扩展兼容功能？
+chromium-ext-enable-confirm-body = 这会关闭整个浏览器的扩展签名校验，之后任何未签名扩展都能安装，影响范围不限于 Chrome 扩展。只安装你信任的文件。Chrome 扩展未经 Mozilla 审核。关闭此功能时，通过它安装的未签名扩展会被禁用。
 chromium-ext-enable-confirm-ok = 关闭签名校验并启用
 
-chromium-ext-disable-confirm-title = 关闭 Chrome 扩展兼容？
-chromium-ext-disable-confirm-body = 扩展签名校验将恢复。当前记录了 { $count } 个已安装的 Chrome 扩展；其中的未签名扩展会被禁用，直到再次关闭签名校验。你仍可在 about:addons 中管理它们。
+chromium-ext-disable-confirm-title = 关闭 Chrome 扩展兼容功能？
+chromium-ext-disable-confirm-body = 扩展签名校验将恢复。当前记录了 { $count } 个已安装的 Chrome 扩展；其中的未签名扩展会被禁用，直到再次关闭扩展签名校验。你仍可在 about:addons 中管理它们。
 chromium-ext-disable-confirm-ok = 关闭
 
 chromium-ext-confirm-possible-title = 这个扩展可能无法完整工作
 chromium-ext-confirm-possible-body = 它使用的一些 Chrome API 在 Firefox 中缺失或只被部分支持。安装后可能无法工作，或行为不同。仍然安装吗？
 chromium-ext-confirm-likely-title = 这个扩展很可能不兼容
-chromium-ext-confirm-likely-body = 它依赖 Firefox 不提供的 Chrome 独有 API。安装后可能无法正常使用，还会留下一个无法工作的扩展。仍要强制安装吗？
+chromium-ext-confirm-likely-body = 它依赖 Firefox 不提供的 Chrome 独有 API。安装后可能无法正常使用，还会在扩展列表里留下一个无法使用的扩展。仍要强制安装吗？
 
-chromium-ext-item-importscripts = 使用 importScripts，Vantage 会用兼容 shim 模拟。
+chromium-ext-item-importscripts = 使用 importScripts，Vantage 会用兼容脚本模拟。
 chromium-ext-item-sw-lifecycle = 使用 service worker 生命周期 API（skipWaiting/clients.claim），行为可能不同。
