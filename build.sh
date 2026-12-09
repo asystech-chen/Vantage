@@ -228,7 +228,7 @@ interactive_select() {
 confirm_dev_full_rebuild() {
   local key="$1" os_type="$2"
   local dir="librewolf-$(cat version)-$(cat release)"
-  local obj artifact=""
+  local obj artifact="" have_artifacts=0
 
   for obj in "$dir"/obj-*; do
     [[ -d "$obj" ]] || continue
@@ -238,32 +238,26 @@ confirm_dev_full_rebuild() {
       [[ -f "$obj/dist/bin/libxul.so" ]] && artifact="$obj" && break
     fi
   done
-  # 没有完整产物就不必打扰，直接走正常全量流程
-  [[ -n "$artifact" ]] || return 0
+  [[ -n "$artifact" ]] && have_artifacts=1
 
-  local why=""
+  local need=0 why=""
   if [[ ! -x "$dir/mach" ]]; then
+    need=1
     why="源码树不完整（缺少 mach）"
-  else
-    local tarball="firefox-$(cat version)esr.source.tar.xz"
-    [[ -f "$tarball" ]] || tarball="firefox-$(cat version).source.tar.xz"
-    if [[ ! -f "$tarball" ]]; then
-      why="缺少源码包 $tarball"
-    else
-      local f
-      for f in "$tarball" version release scripts/librewolf-patches.py assets/mozconfig assets/patches.txt; do
-        if [[ -e "$f" && "$f" -nt "$dir" ]]; then
-          why="$f 比源码树新"
-          break
-        fi
-      done
-    fi
+  elif ! ./scripts/tree-stamp.sh check "$dir" >/dev/null 2>&1; then
+    need=1
+    why="源码树与当前输入不一致（版本、补丁清单或补丁内容已变化）"
   fi
-  [[ -n "$why" ]] || return 0
+  [[ $need -eq 0 ]] && return 0
+
+  if [[ $have_artifacts -eq 0 ]]; then
+    yellow "ℹ️  没有可复用的完整产物，将直接全量重建：$why"
+    return 3
+  fi
 
   echo ""
   yellow "══════════════════════════════════════════════════"
-  yellow "⚠️  DEV 目标检测到将触发全量重建：$why"
+  yellow "⚠️  DEV 目标检测到需要全量重建：$why"
   yellow "    源码树和对象目录会被清空，重新编译耗时很长。"
   yellow "    现有完整产物：$artifact"
   yellow "══════════════════════════════════════════════════"
@@ -274,7 +268,7 @@ confirm_dev_full_rebuild() {
   local deadline=$((SECONDS + 120)) input left
   while (( SECONDS < deadline )); do
     left=$((deadline - SECONDS))
-    read -rsn1 -t "$left" input || return 0
+    read -rsn1 -t "$left" input || return 3
     case "$input" in
       a|A)
         echo ""
@@ -283,7 +277,7 @@ confirm_dev_full_rebuild() {
         ;;
       c|C)
         echo ""
-        return 0
+        return 3
         ;;
       *)
         echo ""
@@ -291,7 +285,7 @@ confirm_dev_full_rebuild() {
         ;;
     esac
   done
-  return 0
+  return 3
 }
 
 # ---------- 单目标编译 ----------
@@ -310,13 +304,20 @@ build_target() {
   export MOZCONFIG="$REPO_ROOT/$mozconfig"
   if [[ "$dev_flag" == "dev" ]]; then
     local confirm_rc=0
+    local dev_dir="librewolf-$(cat version)-$(cat release)"
     confirm_dev_full_rebuild "$key" "$os_type" || confirm_rc=$?
     if [[ $confirm_rc -eq 2 ]]; then
       return 2
+    elif [[ $confirm_rc -eq 3 ]]; then
+      green ">>> [1/3] 全量重建源码树 (make dir)..."
+      rm -rf "firefox-$(cat version)" "$dev_dir"
+      make dir || { red "❌ make dir 失败"; return 1; }
+    else
+      green ">>> [1/3] DEV 增量模式：同步 Vantage 改动 (make sync-tree，保留源码树)..."
+      yellow "⚠️  只同步 pref-pane / settings / l10n / themes；改了 patches/*.patch 或 version 请用 make dir 全量重建"
+      touch "$dev_dir"
+      make sync-tree || { red "❌ make sync-tree 失败"; return 1; }
     fi
-    green ">>> [1/3] DEV 增量模式：同步 Vantage 改动 (make sync-tree，保留源码树)..."
-    yellow "⚠️  只同步 pref-pane / settings / l10n / themes；改了 patches/*.patch 或 version 请用 make dir 全量重建"
-    make sync-tree
   else
     green ">>> [1/3] 导出 MOZCONFIG 并准备源码 (make dir)..."
     make dir
