@@ -356,10 +356,10 @@ index 0000000..1ee7aac
 +</html>
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.js b/browser/base/content/chromium-extensions/chromium-extensions.js
 new file mode 100644
-index 0000000..bd441f3
+index 0000000..3436569
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.js
-@@ -0,0 +1,1109 @@
+@@ -0,0 +1,1117 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -750,11 +750,14 @@ index 0000000..bd441f3
 +    name.startsWith("/") ||
 +    name.includes("\\") ||
 +    name.includes("\0") ||
++    /[<>:"|?*]/.test(name) ||
 +    /^[A-Za-z]:/.test(name)
 +  ) {
 +    return false;
 +  }
-+  return !name.split("/").some(part => part === "..");
++  return name
++    .split("/")
++    .every(part => part && part !== "." && part !== "..");
 +}
 +
 +function bytesToChromeId(bytes) {
@@ -830,7 +833,12 @@ index 0000000..bd441f3
 +      if (name.endsWith("/")) {
 +        continue;
 +      }
-+      const target = new FileUtils.File(PathUtils.join(workDir, name));
++      // PathUtils.join() appends a single path component and rejects
++      // separators, so split the zip entry into components first. This also
++      // keeps Windows happy, where '/' is not accepted in nsIFile.append().
++      const target = new FileUtils.File(
++        PathUtils.join(workDir, ...name.split("/"))
++      );
 +      await IOUtils.makeDirectory(PathUtils.parent(target.path), {
 +        createAncestors: true,
 +      });
