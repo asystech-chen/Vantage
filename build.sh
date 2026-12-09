@@ -222,6 +222,78 @@ interactive_select() {
 }
 
 
+# ---------- DEV 全量重建确认 ----------
+# 当 DEV 目标会触发 make dir（源码树被重建）且已有完整产物时，给用户 2 分钟决定。
+# 返回 0 继续；返回 2 用户放弃。
+confirm_dev_full_rebuild() {
+  local key="$1" os_type="$2"
+  local dir="librewolf-$(cat version)-$(cat release)"
+  local obj artifact=""
+
+  for obj in "$dir"/obj-*; do
+    [[ -d "$obj" ]] || continue
+    if [[ "$os_type" == "windows" ]]; then
+      [[ -f "$obj/dist/bin/xul.dll" ]] && artifact="$obj" && break
+    else
+      [[ -f "$obj/dist/bin/libxul.so" ]] && artifact="$obj" && break
+    fi
+  done
+  # 没有完整产物就不必打扰，直接走正常全量流程
+  [[ -n "$artifact" ]] || return 0
+
+  local why=""
+  if [[ ! -x "$dir/mach" ]]; then
+    why="源码树不完整（缺少 mach）"
+  else
+    local tarball="firefox-$(cat version)esr.source.tar.xz"
+    [[ -f "$tarball" ]] || tarball="firefox-$(cat version).source.tar.xz"
+    if [[ ! -f "$tarball" ]]; then
+      why="缺少源码包 $tarball"
+    else
+      local f
+      for f in "$tarball" version release scripts/librewolf-patches.py assets/mozconfig assets/patches.txt; do
+        if [[ -e "$f" && "$f" -nt "$dir" ]]; then
+          why="$f 比源码树新"
+          break
+        fi
+      done
+    fi
+  fi
+  [[ -n "$why" ]] || return 0
+
+  echo ""
+  yellow "══════════════════════════════════════════════════"
+  yellow "⚠️  DEV 目标检测到将触发全量重建：$why"
+  yellow "    源码树和对象目录会被清空，重新编译耗时很长。"
+  yellow "    现有完整产物：$artifact"
+  yellow "══════════════════════════════════════════════════"
+  echo "  [A] 放弃本次编译"
+  echo "  [C] 清空旧产物并继续全量编译"
+  echo "  120 秒内无操作将自动继续。"
+
+  local deadline=$((SECONDS + 120)) input left
+  while (( SECONDS < deadline )); do
+    left=$((deadline - SECONDS))
+    read -rsn1 -t "$left" input || return 0
+    case "$input" in
+      a|A)
+        echo ""
+        yellow "已放弃 $key 的编译。"
+        return 2
+        ;;
+      c|C)
+        echo ""
+        return 0
+        ;;
+      *)
+        echo ""
+        yellow "无效按键，请按 A 放弃或 C 继续（剩余 ${left}s）。"
+        ;;
+    esac
+  done
+  return 0
+}
+
 # ---------- 单目标编译 ----------
 build_target() {
   local key="$1"
@@ -237,6 +309,11 @@ build_target() {
   # Step 1: 导出 mozconfig + 准备源码
   export MOZCONFIG="$REPO_ROOT/$mozconfig"
   if [[ "$dev_flag" == "dev" ]]; then
+    local confirm_rc=0
+    confirm_dev_full_rebuild "$key" "$os_type" || confirm_rc=$?
+    if [[ $confirm_rc -eq 2 ]]; then
+      return 2
+    fi
     green ">>> [1/3] DEV 增量模式：同步 Vantage 改动 (make sync-tree，保留源码树)..."
     yellow "⚠️  只同步 pref-pane / settings / l10n / themes；改了 patches/*.patch 或 version 请用 make dir 全量重建"
     make sync-tree
@@ -760,7 +837,7 @@ main() {
     return $?
   fi
 
-  local selected=() total count=0 failed=() rc
+  local selected=() total count=0 failed=() skipped=() built=0 rc
 
   if [[ $# -gt 0 ]]; then
     # 参数模式：直接解析
@@ -818,10 +895,16 @@ main() {
     rc=$?
     set -e
 
-    if [[ $rc -ne 0 ]]; then
+    if [[ $rc -eq 2 ]]; then
+      IFS='|' read -r label cfg os _dev <<< "${TARGETS[$key]}"
+      yellow "⏭  $label 已放弃编译"
+      skipped+=("$label")
+    elif [[ $rc -ne 0 ]]; then
       IFS='|' read -r label cfg os _dev <<< "${TARGETS[$key]}"
       red "❌ $label 编译失败"
       failed+=("$label")
+    else
+      ((++built))
     fi
   done
 
@@ -838,15 +921,30 @@ main() {
     done
   fi
 
+  if [[ ${#skipped[@]} -gt 0 ]]; then
+    yellow "  以下目标已放弃编译:"
+    for f in "${skipped[@]}"; do
+      yellow "    • $f"
+    done
+  fi
+
   echo ""
   green "📦 所有打包产物:"
   ls -lh vantage-* 2>/dev/null || yellow "  (未找到产物)"
 
   # 全部目标打包完成后：统一签名 + 计算 SHA256SUMS
-  sign_and_checksum
+  if [[ $built -gt 0 ]]; then
+    sign_and_checksum
+  else
+    yellow "  没有新的编译产物，跳过签名与校验和。"
+  fi
 
   if [[ ${#failed[@]} -eq 0 ]]; then
-    green "🎉 所有目标编译成功！"
+    if [[ ${#skipped[@]} -gt 0 ]]; then
+      yellow "⚠️  编译完成，但有 ${#skipped[@]} 个目标被放弃。"
+    else
+      green "🎉 所有目标编译成功！"
+    fi
   else
     red "  ❌ 构建失败：${#failed[@]} / $total 个目标未完成"
     return 1
