@@ -114,3 +114,13 @@ onboarding-done-title = 設定完成
 onboarding-done-body = 隨時可以在「設定 → Vantage」裡重新開啟這個引導。
 onboarding-done-close = 關閉
 onboarding-done-newtab = 開啟新分頁
+
+onboarding-whatsnew-eyebrow = 新功能
+onboarding-whatsnew-title = Chrome 擴充套件相容
+onboarding-whatsnew-body = 現在可以將 Chrome 擴充套件（.crx 或 .zip）以未簽署的 Firefox 擴充套件安裝。實驗功能，需要手動開啟。
+onboarding-whatsnew-feature-title = 匯入 Chrome 擴充套件
+onboarding-whatsnew-feature-desc = 支援 .crx 和 .zip 檔案，部分擴充套件可能無法完整運作。
+onboarding-whatsnew-button = 查看功能
+onboarding-whatsnew-note = 啟用會關閉整個瀏覽器的擴充套件簽章檢查，只安裝你信任的檔案。
+onboarding-whatsnew-done-title = 新功能已瞭解
+onboarding-whatsnew-done-body = 隨時可以在「設定 → Vantage」裡重新開啟這個頁面。
