@@ -383,10 +383,10 @@ index 0000000..4a0e62f
 +</html>
 diff --git a/browser/base/content/chromium-extensions/chromium-extensions.js b/browser/base/content/chromium-extensions/chromium-extensions.js
 new file mode 100644
-index 0000000..40e7947
+index 0000000..6fc807d
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.js
-@@ -0,0 +1,1195 @@
+@@ -0,0 +1,1205 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -633,30 +633,37 @@ index 0000000..40e7947
 +  const list = $("installedList");
 +  list.textContent = "";
 +  const records = readInstalledRecords();
-+  if (!records.length) {
-+    const li = document.createElement("li");
-+    li.className = "meta";
-+    li.textContent = await l10n("chromium-ext-installed-empty");
-+    list.appendChild(li);
-+    return;
-+  }
++  const live = [];
 +  for (const rec of records) {
 +    const addon = await lazy.AddonManager.getAddonByID(rec.id).catch(() => null);
++    if (!addon) {
++      continue;
++    }
++    live.push(rec);
 +    const li = document.createElement("li");
 +    const name = document.createElement("span");
 +    name.className = "name";
-+    name.textContent = (addon && addon.name) || rec.name;
++    name.textContent = addon.name || rec.name;
 +    const meta = document.createElement("span");
 +    meta.className = "meta";
-+    meta.textContent = (addon && addon.version) || rec.version || "";
++    meta.textContent = addon.version || rec.version || "";
 +    const state = document.createElement("span");
 +    state.className = "state";
-+    state.textContent = addon
-+      ? addon.userDisabled
-+        ? "已禁用"
-+        : "已启用"
-+      : "已卸载";
++    state.textContent = await l10n(
++      addon.userDisabled
++        ? "chromium-ext-addon-disabled"
++        : "chromium-ext-addon-enabled"
++    );
 +    li.append(name, meta, state);
++    list.appendChild(li);
++  }
++  if (live.length !== records.length) {
++    writeInstalledRecords(live);
++  }
++  if (!live.length) {
++    const li = document.createElement("li");
++    li.className = "meta";
++    li.textContent = await l10n("chromium-ext-installed-empty");
 +    list.appendChild(li);
 +  }
 +}
@@ -1365,6 +1372,7 @@ index 0000000..40e7947
 +  const installBtn = $("installBtn");
 +  installBtn.hidden = false;
 +  installBtn.disabled = false;
++  $("cancelBtn").hidden = false;
 +  installBtn.textContent = await l10n(
 +    current.tier === "likely"
 +      ? "chromium-ext-force-install"
@@ -1377,6 +1385,7 @@ index 0000000..40e7947
 +async function renderFailure(message) {
 +  current = null;
 +  $("reportCard").hidden = false;
++  $("cancelBtn").hidden = false;
 +  $("reportName").textContent = await l10n("chromium-ext-failed-heading");
 +  $("reportMeta").textContent = "";
 +  const tier = $("reportTier");
@@ -1471,6 +1480,7 @@ index 0000000..40e7947
 +  const installBtn = $("installBtn");
 +  installBtn.disabled = true;
 +  installBtn.textContent = await l10n("chromium-ext-installing");
++  $("cancelBtn").hidden = true;
 +  try {
 +    const xpiPath = await buildXpi();
 +    const install = await lazy.AddonManager.getInstallForFile(
@@ -1625,10 +1635,10 @@ index 3f484f2..e99527b 100644
      'preferences',
 diff --git a/browser/locales/en-US/browser/chromium-extensions.ftl b/browser/locales/en-US/browser/chromium-extensions.ftl
 new file mode 100644
-index 0000000..7b281e1
+index 0000000..a39d50f
 --- /dev/null
 +++ b/browser/locales/en-US/browser/chromium-extensions.ftl
-@@ -0,0 +1,75 @@
+@@ -0,0 +1,77 @@
 +# This Source Code Form is subject to the terms of the Mozilla Public
 +# License, v. 2.0. If a copy of the MPL was not distributed with this
 +# file, You can obtain one at http://mozilla.org/MPL/2.0/.
@@ -1636,7 +1646,7 @@ index 0000000..7b281e1
 +chromium-ext-window-title = Chrome extension compatibility
 +
 +chromium-ext-heading = Chrome extension compatibility
-+chromium-ext-intro = Import a Chrome extension (.crx or .zip) and convert it into an unsigned Firefox add-on. Experimental: only part of the Chrome API is available, and some extensions will not work fully.
++chromium-ext-intro = Import a Chrome extension (.crx or .zip) and install it as an unsigned Firefox add-on. Experimental: only part of the Chrome API is available, and some extensions will not work fully.
 +chromium-ext-warning-title = Read this before enabling
 +chromium-ext-warning-signatures = Enabling this feature turns off add-on signature checks for the whole browser, not just for Chrome extensions.
 +chromium-ext-warning-trust = Only install files you trust. Chrome extensions are not reviewed by Mozilla.
@@ -1644,7 +1654,7 @@ index 0000000..7b281e1
 +chromium-ext-warning-disable = If you turn the feature off later, unsigned add-ons installed through it will be disabled.
 +chromium-ext-enable = Enable Chrome extension compatibility (experimental)
 +chromium-ext-sign-on = Add-on signature checks are still on. Unsigned extensions cannot be installed.
-+chromium-ext-sign-off = Add-on signature checks are off. Unsigned converted extensions can be installed.
++chromium-ext-sign-off = Add-on signature checks are off. Unsigned extensions can be installed.
 +
 +chromium-ext-import-heading = Import an extension
 +chromium-ext-import-desc = Choose a .crx file, or a .zip of an unpacked extension. Vantage will inspect it before installing.
@@ -1653,14 +1663,16 @@ index 0000000..7b281e1
 +chromium-ext-drop-overlay = Drop to inspect the extension
 +chromium-ext-drop-unsupported = Only .crx and .zip files are supported.
 +
-+chromium-ext-installed-heading = Converted extensions
++chromium-ext-installed-heading = Installed Chrome extensions
 +chromium-ext-installed-desc = Manage or remove these in about:addons. They do not update automatically.
 +chromium-ext-installed-empty = No extensions have been installed through this feature yet.
++chromium-ext-addon-enabled = Enabled
++chromium-ext-addon-disabled = Disabled
 +
 +chromium-ext-tier-almost = Good compatibility
 +chromium-ext-tier-possible = Partly compatible
 +chromium-ext-tier-likely = Likely incompatible
-+chromium-ext-tier-refused = Cannot be converted
++chromium-ext-tier-refused = Cannot be installed
 +chromium-ext-item-clean = No Chrome-only APIs were detected in the manifest or scripts.
 +chromium-ext-item-permission-hard = Uses a Chrome-only permission: { $permission }
 +chromium-ext-item-permission-soft = Uses a permission that is only partly supported: { $permission }
@@ -1668,7 +1680,7 @@ index 0000000..7b281e1
 +chromium-ext-item-api-soft = Uses an API that is only partly supported: { $api }
 +chromium-ext-item-api-unknown = Uses an unrecognized API namespace: { $api }
 +chromium-ext-item-sidepanel = sidePanel was mapped to the Firefox sidebar; its behavior may differ.
-+chromium-ext-note-sw = background.service_worker was converted to a background script.
++chromium-ext-note-sw = background.service_worker was rewritten as a background script.
 +chromium-ext-note-version = The extension version was normalized to a Firefox-compatible format.
 +
 +chromium-ext-install = Install
@@ -1676,7 +1688,7 @@ index 0000000..7b281e1
 +chromium-ext-force-install = Force install
 +chromium-ext-installing = Installing…
 +chromium-ext-cancel = Cancel
-+chromium-ext-failed-heading = This file cannot be converted
++chromium-ext-failed-heading = This file cannot be installed
 +chromium-ext-installed-ok = Installed { $name }. Manage it in about:addons.
 +chromium-ext-error-signatures-on = Add-on signature checks are still on. Turn the feature off and on again, or set xpinstall.signatures.required to false in about:config.
 +chromium-ext-error-conflict = An add-on with the same ID is already installed (version { $version }). Uninstall it in about:addons first, then install this file again.
@@ -1694,7 +1706,7 @@ index 0000000..7b281e1
 +chromium-ext-enable-confirm-ok = Turn off signature checks and enable
 +
 +chromium-ext-disable-confirm-title = Disable Chrome extension compatibility?
-+chromium-ext-disable-confirm-body = Add-on signature checks will be restored. { $count } converted extensions are recorded; unsigned ones will be disabled until signature checks are turned off again. You can still manage them in about:addons.
++chromium-ext-disable-confirm-body = Add-on signature checks will be restored. { $count } installed Chrome extensions are recorded; unsigned ones will be disabled until signature checks are turned off again. You can still manage them in about:addons.
 +chromium-ext-disable-confirm-ok = Disable
 +
 +chromium-ext-confirm-possible-title = This extension may not work fully
