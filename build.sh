@@ -37,6 +37,25 @@ exec > >(tee "$HOME/.openclaw/workspace/.build-output.log") 2>&1
 REPO_ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$REPO_ROOT"
 
+# ---------- 代理（可选，失败即直连，绝不影响构建） ----------
+# 优先级：NO_PROXY_BUILD=1 关闭 → 已导出的 https_proxy → 本机 7890 可用则用 → 直连
+if [[ "${NO_PROXY_BUILD:-0}" != "1" ]]; then
+  _build_proxy=""
+  if [[ -n "${https_proxy:-}" ]]; then
+    _build_proxy="$https_proxy"
+  elif timeout 1 bash -c '</dev/tcp/127.0.0.1/7890' 2>/dev/null; then
+    _build_proxy="http://127.0.0.1:7890"
+  fi
+  if [[ -n "$_build_proxy" ]]; then
+    export https_proxy="$_build_proxy"
+    export http_proxy="$_build_proxy"
+    echo "[proxy] 使用 $_build_proxy"
+  else
+    echo "[proxy] 未检测到可用代理，直连构建"
+  fi
+  unset _build_proxy
+fi
+
 # ---------- 目标定义 ----------
 declare -A TARGETS=(
   ["linux-x64"]="Linux x64|assets/mozconfig.new|linux"
