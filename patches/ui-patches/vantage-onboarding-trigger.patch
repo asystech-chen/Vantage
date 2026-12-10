@@ -33,13 +33,12 @@ diff --git a/browser/components/BrowserContentHandler.sys.mjs b/browser/componen
 index 64c325f..25d3111 100644
 --- a/browser/components/BrowserContentHandler.sys.mjs
 +++ b/browser/components/BrowserContentHandler.sys.mjs
-@@ -1035,6 +1035,39 @@ nsBrowserContentHandler.prototype = {
+@@ -1035,6 +1035,49 @@ nsBrowserContentHandler.prototype = {
        overridePage = "";
      }
  
-+    // Vantage: open the setup guide when its current tour has not been
-+    // completed. Recording tour ids (instead of a single boolean) lets
-+    // future guides decide what to show based on what the user has seen.
++    // Vantage: show the setup guide or the what's-new page based on the
++    // tour ids the user has already completed.
 +    try {
 +      const currentTour = prefb.getStringPref(
 +        "vantage.onboarding.currentTour",
@@ -50,23 +49,34 @@ index 64c325f..25d3111 100644
 +        .split(",")
 +        .map(tour => tour.trim())
 +        .filter(Boolean);
-+      let target = "about:onboarding";
-+      if (
-+        completedTours.includes("v1") &&
-+        !completedTours.includes(currentTour)
-+      ) {
-+        target = "about:whatsnew";
-+      }
-+      const homepage = prefb.getStringPref("browser.startup.homepage", "");
-+      const homepageIsGuide =
-+        homepage == "about:onboarding" || homepage == "about:whatsnew";
-+      if (
-+        currentTour &&
-+        !completedTours.includes(currentTour) &&
-+        !homepageIsGuide &&
-+        !(overridePage || "").includes(target)
-+      ) {
-+        overridePage = overridePage ? overridePage + "|" + target : target;
++      if (currentTour && !completedTours.includes(currentTour)) {
++        // Fall back to the legacy boolean in case the old build only wrote
++        // "done" without recording a tour id.
++        const legacyDone = prefb.getBoolPref(
++          "vantage.onboarding.done",
++          false
++        );
++        const returning = completedTours.length > 0 || legacyDone;
++        const target = returning ? "about:whatsnew" : "about:onboarding";
++        const homepage = prefb.getStringPref(
++          "browser.startup.homepage",
++          ""
++        );
++        // Older versions could leave the homepage on about:onboarding.
++        // Reset it for returning users, otherwise the full guide opens
++        // alongside the what's-new page.
++        if (returning && homepage == "about:onboarding") {
++          prefb.setStringPref(
++            "browser.startup.homepage",
++            "https://asystech.cn/start"
++          );
++        }
++        if (
++          homepage != target &&
++          !(overridePage || "").includes(target)
++        ) {
++          overridePage = overridePage ? overridePage + "|" + target : target;
++        }
 +      }
 +    } catch (e) {}
 +
