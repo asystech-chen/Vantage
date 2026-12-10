@@ -95,6 +95,10 @@ onboarding-ext-rightclick-desc = Forces copying on pages that block right-click 
 onboarding-ext-store = Add-ons store
 onboarding-ext-store-desc = Everything else lives here. Extensions installed in Vantage work the same as in Firefox.
 onboarding-ext-store-button = Open the store
+
+onboarding-ext-chrome-title = Chrome extension compatibility
+onboarding-ext-chrome-desc = Import .crx or .zip files and install them as unsigned Firefox extensions. Experimental; enable it first.
+onboarding-ext-chrome-button = Learn more
 onboarding-ext-note = Permissions, updates, and disabling are managed in the <a data-l10n-name="addons">add-ons manager</a>.
 
 onboarding-import-eyebrow = Import and default

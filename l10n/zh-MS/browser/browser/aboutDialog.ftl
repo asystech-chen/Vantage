@@ -118,3 +118,4 @@ official-site1 = 官员位置
 changelog-link = 什么是新的
 github-link = GitHub
 
+vantage-whatsnew-button = 看见什么是新的
