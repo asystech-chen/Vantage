@@ -4,81 +4,82 @@ index 0000000..239d6b3
 --- /dev/null
 +++ b/browser/base/content/whatsnew/whatsnew.css
 @@ -0,0 +1,69 @@
-+/* Vantage: what's new page. Uses the standard in-content design tokens. */
++/* What's new page: reuse onboarding.css for the shell, add the feature visual. */
 +
-+* {
-+  box-sizing: border-box;
++.hero-card {
++  width: 208px;
++  height: 208px;
++  border-radius: 44px;
++  display: grid;
++  place-items: center;
++  position: relative;
++  background:
++    radial-gradient(120% 120% at 20% 15%, var(--accent-soft) 0%, var(--panel) 58%),
++    var(--panel);
++  border: 1px solid var(--line);
++  box-shadow: var(--shadow);
 +}
 +
-+html,
-+body {
-+  margin: 0;
-+  padding: 0;
++.hero-card::before {
++  content: "";
++  position: absolute;
++  inset: 14px;
++  border-radius: 34px;
++  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
 +}
 +
-+body {
-+  min-height: 100vh;
-+  background-color: var(--background-color-canvas);
-+  color: var(--text-color);
++.hero-glyph {
++  display: grid;
++  place-items: center;
++  color: var(--accent);
 +}
 +
-+.app {
-+  max-width: 680px;
-+  margin: 0 auto;
-+  padding: var(--space-xlarge) var(--space-large);
++.hero-glyph svg {
++  width: 72px;
++  height: 72px;
 +}
 +
-+.eyebrow {
-+  color: var(--text-color-deemphasized);
-+  font-size: var(--font-size-small);
++.ext-card .logo svg {
++  width: 20px;
++  height: 20px;
 +}
 +
-+h1 {
-+  font-size: 1.6em;
-+  font-weight: 600;
-+  margin-block: var(--space-small);
++.hero-tag {
++  position: absolute;
++  bottom: 26px;
++  font-size: 12px;
++  font-weight: 650;
++  letter-spacing: .3px;
++  color: var(--muted);
++  background: var(--panel-2);
++  border: 1px solid var(--line);
++  border-radius: 999px;
++  padding: 3px 10px;
 +}
 +
-+h2 {
-+  font-size: 1.15em;
-+  font-weight: 600;
-+  margin-block: 0 var(--space-small);
-+}
++@media (max-width: 900px) {
++  .hero-card {
++    width: 160px;
++    height: 160px;
++    border-radius: 34px;
++  }
 +
-+p {
-+  margin-block: 0 var(--space-small);
-+}
++  .hero-glyph svg {
++    width: 56px;
++    height: 56px;
++  }
 +
-+.lead,
-+.hint {
-+  color: var(--text-color-deemphasized);
++  .hero-tag {
++    bottom: 18px;
++  }
 +}
-+
-+.hint {
-+  font-size: var(--font-size-small);
-+  margin-block-start: var(--space-medium);
-+}
-+
-+.feature {
-+  background-color: var(--background-color-box);
-+  border: 1px solid var(--border-color);
-+  border-radius: var(--border-radius-medium);
-+  padding: var(--card-padding);
-+  margin-block-start: var(--space-large);
-+}
-+
-+.actions {
-+  display: flex;
-+  gap: var(--space-small);
-+  flex-wrap: wrap;
-+  margin-block-start: var(--space-medium);
-+}
+
 diff --git a/browser/base/content/whatsnew/whatsnew.html b/browser/base/content/whatsnew/whatsnew.html
 new file mode 100644
 index 0000000..78aee04
 --- /dev/null
 +++ b/browser/base/content/whatsnew/whatsnew.html
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,70 @@
 +<!DOCTYPE html>
 +<!-- This Source Code Form is subject to the terms of the Mozilla Public
 +   - License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -88,35 +89,74 @@ index 0000000..78aee04
 +  <meta charset="utf-8">
 +  <title data-l10n-id="whatsnew-window-title"></title>
 +  <link rel="localization" href="browser/whatsnew.ftl">
-+  <link rel="stylesheet" href="chrome://global/skin/global.css">
-+  <link rel="stylesheet" href="chrome://global/skin/in-content/common.css">
++  <link rel="stylesheet" href="chrome://browser/content/onboarding/onboarding.css">
 +  <link rel="stylesheet" href="chrome://browser/content/whatsnew/whatsnew.css">
 +  <script src="chrome://browser/content/whatsnew/whatsnew.js" defer></script>
 +</head>
 +<body>
-+  <main class="app">
-+    <span class="eyebrow" data-l10n-id="whatsnew-eyebrow"></span>
-+    <h1 data-l10n-id="whatsnew-title"></h1>
-+    <p class="lead" data-l10n-id="whatsnew-body"></p>
++<div class="app">
++  <header class="topbar">
++    <div class="brand">
++      <img src="chrome://branding/content/icon128.png" alt="">
++      <span>Vantage</span>
++      <small data-l10n-id="whatsnew-eyebrow"></small>
++    </div>
++    <div class="spacer"></div>
++    <button class="link-btn" id="closeBtn" type="button" data-l10n-id="whatsnew-close"></button>
++  </header>
 +
-+    <section class="feature">
-+      <h2 data-l10n-id="whatsnew-feature-title"></h2>
-+      <p data-l10n-id="whatsnew-feature-desc"></p>
-+      <div class="actions">
-+        <button id="openFeatureBtn" class="primary" data-l10n-id="whatsnew-open"></button>
-+        <button id="closeBtn" data-l10n-id="whatsnew-close"></button>
++  <main class="stage">
++    <section class="screen is-active" data-screen="1">
++      <div class="split">
++        <div>
++          <span class="eyebrow" data-l10n-id="whatsnew-eyebrow"></span>
++          <h1 tabindex="-1" data-l10n-id="whatsnew-title"></h1>
++          <p class="lead" data-l10n-id="whatsnew-body"></p>
++
++          <div class="ext-card">
++            <span class="logo" aria-hidden="true">
++              <svg viewBox="0 0 24 24"><path fill="currentColor" d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-2 .9-2 2v3.8h1.5c1.38 0 2.5 1.12 2.5 2.5S4.88 15.8 3.5 15.8H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg>
++            </span>
++            <div class="grow">
++              <h3 data-l10n-id="whatsnew-feature-title"></h3>
++              <p data-l10n-id="whatsnew-feature-desc"></p>
++            </div>
++          </div>
++
++          <div class="note">
++            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.2v3.4M8 5.2v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
++            <span data-l10n-id="whatsnew-note"></span>
++          </div>
++        </div>
++
++        <div class="hero-visual" aria-hidden="true">
++          <div class="hero-card">
++            <span class="hero-glyph">
++              <svg viewBox="0 0 24 24"><path fill="currentColor" d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-2 .9-2 2v3.8h1.5c1.38 0 2.5 1.12 2.5 2.5S4.88 15.8 3.5 15.8H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg>
++            </span>
++            <span class="hero-tag">.crx / .zip</span>
++          </div>
++        </div>
 +      </div>
-+      <p class="hint" data-l10n-id="whatsnew-note"></p>
 +    </section>
 +  </main>
++
++  <footer class="footer">
++    <div class="dots"></div>
++    <div class="nav">
++      <button class="btn primary" type="button" id="openFeatureBtn" data-l10n-id="whatsnew-open"></button>
++    </div>
++  </footer>
++</div>
 +</body>
 +</html>
+
 diff --git a/browser/base/content/whatsnew/whatsnew.js b/browser/base/content/whatsnew/whatsnew.js
 new file mode 100644
 index 0000000..5aac77f
 --- /dev/null
 +++ b/browser/base/content/whatsnew/whatsnew.js
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,116 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -124,9 +164,43 @@ index 0000000..5aac77f
 +"use strict";
 +
 +const PREF = {
++  theme: "vantage.theme.enabled",
++  toolbarTheme: "browser.theme.toolbar-theme",
 +  currentTour: "vantage.onboarding.currentTour",
 +  completedTours: "vantage.onboarding.completedTours",
 +};
++
++function getBool(name, fallback = false) {
++  try {
++    return Services.prefs.getBoolPref(name);
++  } catch (e) {
++    return fallback;
++  }
++}
++
++function getInt(name, fallback = 0) {
++  try {
++    return Services.prefs.getIntPref(name);
++  } catch (e) {
++    return fallback;
++  }
++}
++
++function applyTheme() {
++  document.documentElement.dataset.vantageTheme = getBool(PREF.theme, true)
++    ? "on"
++    : "off";
++}
++
++function applyDark() {
++  const value = getInt(PREF.toolbarTheme, 2);
++  const mode = value === 0 ? "dark" : value === 1 ? "light" : "auto";
++  const dark =
++    mode === "dark" ||
++    (mode === "auto" &&
++      window.matchMedia("(prefers-color-scheme: dark)").matches);
++  document.documentElement.dataset.dark = dark ? "true" : "false";
++}
 +
 +function getBrowserWindow() {
 +  return Services.wm.getMostRecentWindow("navigator:browser");
@@ -151,10 +225,17 @@ index 0000000..5aac77f
 +
 +function openFeature() {
 +  const win = getBrowserWindow();
-+  if (win) {
-+    win.openTrustedLinkIn("about:chromiumextensions", "tab");
-+  } else {
-+    window.open("about:chromiumextensions", "_blank");
++  const url = "about:chromiumextensions";
++  try {
++    if (win) {
++      // Navigate this tab; opening a new tab and then removing the current
++      // one would remove the new tab instead of this page.
++      win.openTrustedLinkIn(url, "current");
++    } else {
++      window.location.href = url;
++    }
++  } catch (e) {
++    window.location.href = url;
 +  }
 +}
 +
@@ -167,16 +248,32 @@ index 0000000..5aac77f
 +  }
 +}
 +
-+document.getElementById("openFeatureBtn").addEventListener("click", () => {
++function finish(open) {
 +  markTourComplete();
-+  openFeature();
-+  closePage();
-+});
++  if (open) {
++    openFeature();
++  } else {
++    closePage();
++  }
++}
 +
-+document.getElementById("closeBtn").addEventListener("click", () => {
-+  markTourComplete();
-+  closePage();
++applyTheme();
++applyDark();
++
++const mq = window.matchMedia("(prefers-color-scheme: dark)");
++mq.addEventListener?.("change", applyDark);
++
++document
++  .getElementById("openFeatureBtn")
++  .addEventListener("click", () => finish(true));
++document.getElementById("closeBtn").addEventListener("click", () => finish(false));
++
++document.addEventListener("keydown", event => {
++  if (event.key === "Escape") {
++    finish(false);
++  }
 +});
+
 diff --git a/browser/base/jar.mn b/browser/base/jar.mn
 index 2ff6f48..4723f95 100644
 --- a/browser/base/jar.mn
