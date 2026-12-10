@@ -311,20 +311,8 @@ package :
 	    cp scripts/portable-profile.default.ini $(APP_NAME)-portable/Data/vantage-profile.default.ini; \
 	    echo ">>> Bundling VC++ runtime DLLs..."; \
 	    ./scripts/bundle-vcrt.sh $(APP_NAME)-portable/$(APP_NAME)/ 2>&1 || true; \
-	    echo ">>> Bundling WinUpdater..."; \
-	    if [ -f winupdater/Vantage-WinUpdater.exe ]; then \
-	      WINUPD_SIZE=$$(stat -c%s winupdater/Vantage-WinUpdater.exe); \
-	      if [ "$$WINUPD_SIZE" -gt 600000 ]; then \
-	        echo "❌ winupdater/Vantage-WinUpdater.exe 是 $$WINUPD_SIZE 字节，疑似旧 AHK 版（C# 版约 330 KB），拒绝打包" >&2; \
-	        exit 1; \
-	      fi; \
-	      mkdir -p $(APP_NAME)-portable/$(APP_NAME)/winupdater; \
-	      cp winupdater/Vantage-WinUpdater.exe $(APP_NAME)-portable/$(APP_NAME)/winupdater/; \
-	      cp winupdater/Vantage-WinUpdater.ico $(APP_NAME)-portable/$(APP_NAME)/winupdater/; \
-	      echo "    WinUpdater files bundled in portable package."; \
-	    else \
-	      echo "    (WinUpdater .exe not found, skipping)"; \
-	    fi; \
+	    rm -rf $(APP_NAME)-portable/$(APP_NAME)/winupdater; \
+	    echo ">>> Portable: removed bundled WinUpdater"; \
 	    printf '@echo off\r\n' > $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
 	    printf 'set "HERE=%%~dp0"\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
 	    printf 'if not exist "%%HERE%%Data\\profile" mkdir "%%HERE%%Data\\profile"\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
