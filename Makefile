@@ -306,8 +306,9 @@ package :
 	  done; \
 	  WIN_ZIP=$$(ls -t $$OBJDIR/dist/*.zip 2>/dev/null | head -1); \
 	  if [ -n "$$WIN_ZIP" ]; then \
-	    rm -rf $(APP_NAME)-portable; mkdir -p $(APP_NAME)-portable/$(APP_NAME) $(APP_NAME)-portable/Data; \
+	    rm -rf $(APP_NAME)-portable; mkdir -p $(APP_NAME)-portable/$(APP_NAME) $(APP_NAME)-portable/Data $(APP_NAME)-portable/Data/profile; \
 	    unzip -q "$$WIN_ZIP" -d $(APP_NAME)-portable; \
+	    cp scripts/portable-profile.default.ini $(APP_NAME)-portable/Data/vantage-profile.default.ini; \
 	    echo ">>> Bundling VC++ runtime DLLs..."; \
 	    ./scripts/bundle-vcrt.sh $(APP_NAME)-portable/$(APP_NAME)/ 2>&1 || true; \
 	    echo ">>> Bundling WinUpdater..."; \
@@ -326,12 +327,16 @@ package :
 	    fi; \
 	    printf '@echo off\r\n' > $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
 	    printf 'set "HERE=%%~dp0"\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
-	    printf 'if exist "%%HERE%%Data\\vantage-profile.ini" (\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
-	    printf '  start "" "%%HERE%%$(APP_NAME)\\$(APP_NAME).exe" -no-remote %%*\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
-	    printf ') else (\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
-	    printf '  if not exist "%%HERE%%Data\\profile" mkdir "%%HERE%%Data\\profile"\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
-	    printf '  start "" "%%HERE%%$(APP_NAME)\\$(APP_NAME).exe" -profile "%%HERE%%Data\\profile" -no-remote %%*\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
+	    printf 'if not exist "%%HERE%%Data\\profile" mkdir "%%HERE%%Data\\profile"\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
+	    printf 'if not exist "%%HERE%%Data\\vantage-profile.ini" (\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
+	    printf '  if exist "%%HERE%%Data\\vantage-profile.default.ini" (\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
+	    printf '    copy /Y "%%HERE%%Data\\vantage-profile.default.ini" "%%HERE%%Data\\vantage-profile.ini" >nul\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
+	    printf '  ) else (\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
+	    printf '    echo [Profile]>"%%HERE%%Data\\vantage-profile.ini"\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
+	    printf '    echo Path=profile>>"%%HERE%%Data\\vantage-profile.ini"\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
+	    printf '  )\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
 	    printf ')\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
+	    printf 'start "" "%%HERE%%$(APP_NAME)\\$(APP_NAME).exe" -no-remote %%*\r\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable.bat; \
 	    rm -f $(APP_NAME)-$(version)-$(release).win-$$ARCH.portable.zip; zip -qr $(APP_NAME)-$(version)-$(release).win-$$ARCH.portable.zip $(APP_NAME)-portable; \
 	    rm -rf $(APP_NAME)-portable; \
 	    echo ">>> [WIN-PORTABLE] $(APP_NAME)-$(version)-$(release).win-$$ARCH.portable.zip"; \
@@ -768,17 +773,10 @@ package-tar : clean-packaging
 	@echo ">>> [TAR] Creating portable tar.gz..."
 	@rm -rf $(APP_NAME)-portable
 	@mkdir -p $(APP_NAME)-portable/$(APP_NAME)
-	@mkdir -p $(APP_NAME)-portable/Data
+	@mkdir -p $(APP_NAME)-portable/Data/profile
 	@tar -xf $(BINARY_TARBALL) -C $(APP_NAME)-portable/$(APP_NAME) --strip-components=1
-	@printf '#!/bin/sh\n' > $(APP_NAME)-portable/$(APP_NAME)-portable
-	@printf 'HERE="$$(cd "$$(dirname "$$0")" && pwd)"\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable
-	@printf 'export HOME="$$HERE/Data"\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable
-	@printf 'export XDG_CONFIG_HOME="$$HERE/Data/config"\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable
-	@printf 'export XDG_CACHE_HOME="$$HERE/Data/cache"\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable
-	@printf 'export XDG_DATA_HOME="$$HERE/Data/share"\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable
-	@printf 'export XDG_STATE_HOME="$$HERE/Data/state"\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable
-	@printf 'mkdir -p "$$HOME" "$$XDG_CONFIG_HOME" "$$XDG_CACHE_HOME" "$$XDG_DATA_HOME" "$$XDG_STATE_HOME"\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable
-	@printf 'exec "$$HERE/$(APP_NAME)/$(APP_NAME)" -no-remote "$$@"\n' >> $(APP_NAME)-portable/$(APP_NAME)-portable
+	@cp scripts/portable-profile.default.ini $(APP_NAME)-portable/Data/vantage-profile.default.ini
+	@cp scripts/portable-launcher-linux.sh $(APP_NAME)-portable/$(APP_NAME)-portable
 	@chmod +x $(APP_NAME)-portable/$(APP_NAME)-portable
 	@tar -czf $(APP_NAME)-$(version)-$(release).$(PKG_ARCH).portable.tar.gz $(APP_NAME)-portable
 	@echo ">>> [TAR] Done: $(APP_NAME)-$(version)-$(release).$(PKG_ARCH).portable.tar.gz"
