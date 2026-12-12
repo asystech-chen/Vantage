@@ -1,30 +1,65 @@
-name: 半自动发布 Winget
+name: 自动发布 Winget
+
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: '请输入新版本号 (例如: 153.3.0-1)'
-        required: true
-      url_amd64:
-        description: '请输入 AMD64 (x64) 版本的 R2 下载直链'
-        required: true
-      url_arm:
-        description: '请输入 ARM 版本的 R2 下载直链'
-        required: true
+        description: '指定版本号 (如 153.9.0-1；留空则自动拉取最新 Release，含 Pre-release)'
+        required: false
+        default: ''
 
 jobs:
   publish-to-winget:
     runs-on: windows-latest
     steps:
-      - name: 1. 下载微软官方 Winget 发版工具
+      - name: 1. 自动检测最新版本号并校验 R2 直链
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:INPUT_VERSION)) {
+            Write-Host "未指定版本号，正在自动拉取 asystech-chen/Vantage 最新 Release（含 Pre-release）..."
+            $tag = gh api "repos/asystech-chen/Vantage/releases?per_page=1" --jq ".[0].tag_name"
+            if (-not $tag) {
+              Write-Error "【致命错误】未能从 GitHub 获取到最新 Release 版本号！"
+              exit 1
+            }
+            $version = $tag.Trim().TrimStart('v')
+          } else {
+            $version = $env:INPUT_VERSION.Trim().TrimStart('v')
+          }
+
+          $url_amd64 = "https://dl.asystech.cn/latest/amd/vantage-$version.x86_64-installer.exe"
+          $url_arm = "https://dl.asystech.cn/latest/aarch/vantage-$version.aarch64-installer.exe"
+
+          Write-Host "目标版本号: $version"
+          Write-Host "AMD64 链接: $url_amd64"
+          Write-Host "ARM64 链接: $url_arm"
+
+          # 前置熔断：先探测 R2 上的两个安装包是否已就位，防止官网/R2 还没同步完就提交 404 的 PR
+          foreach ($u in @($url_amd64, $url_arm)) {
+            try {
+              $resp = Invoke-WebRequest -Uri $u -Method Head -UseBasicParsing -TimeoutSec 15
+              Write-Host "✅ R2 文件校验通过 ($($resp.StatusCode)): $u"
+            } catch {
+              Write-Error "【致命错误】R2 上找不到文件: $u 。请先确认官网/R2 同步工作流已跑完！"
+              exit 1
+            }
+          }
+
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "URL_AMD64=$url_amd64" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "URL_ARM=$url_arm" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: 2. 下载微软官方 Winget 发版工具
         run: Invoke-WebRequest -Uri https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe
 
-      - name: 2. 自动强制同步 winget-pkgs 分叉仓库
+      - name: 3. 自动强制同步 winget-pkgs 分叉仓库
         env:
           GH_TOKEN: ${{ secrets.WINGET_TOKEN || secrets.WINGET }}
         run: gh repo sync Liangchenxu/winget-pkgs --source microsoft/winget-pkgs --force
 
-      - name: 3. 自动下载包、计算哈希并提交 PR
+      - name: 4. 自动下载包、计算哈希并提交 PR
         env:
           AUTH_TOKEN: ${{ secrets.WINGET_TOKEN || secrets.WINGET }}
         run: |
@@ -35,4 +70,4 @@ jobs:
           }
 
           # 2. 单行执行，绝不使用易被截断的反引号换行
-          .\wingetcreate.exe update ASYS.Vantage --version "${{ github.event.inputs.version }}" --urls "${{ github.event.inputs.url_amd64 }}" "${{ github.event.inputs.url_arm }}" --token "$env:AUTH_TOKEN" --submit
+          .\wingetcreate.exe update ASYS.Vantage --version "$env:VERSION" --urls "$env:URL_AMD64" "$env:URL_ARM" --token "$env:AUTH_TOKEN" --submit
