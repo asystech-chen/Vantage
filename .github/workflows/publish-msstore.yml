@@ -1,0 +1,56 @@
+name: Publish to Microsoft Store
+
+on:
+  release:
+    types: [published] # 每次在 GitHub 发布正式 Release 时自动触发
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - name: 安装 Microsoft Store CLI
+        uses: microsoft/setup-msstore-cli@v1
+
+      - name: 配置微软商店 API 凭证
+        run: |
+          msstore reconfigure `
+            --tenantId "${{ secrets.MSSTORE_TENANT_ID }}" `
+            --sellerId "${{ secrets.MSSTORE_SELLER_ID }}" `
+            --clientId "${{ secrets.MSSTORE_CLIENT_ID }}" `
+            --clientSecret "${{ secrets.MSSTORE_CLIENT_SECRET }}"
+
+      - name: 下载当前 Release 里的所有 .msix 安装包（含 AMD/x64 和 ARM）
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir msix_pkg
+          gh release download "${{ github.event.release.tag_name }}" --pattern "*.msix" --dir msix_pkg
+          Get-ChildItem msix_pkg
+
+      - name: 上传安装包、同步更新日志并送审
+        env:
+          RELEASE_NOTES: ${{ github.event.release.body }}
+        run: |
+          # 1. 把 msix_pkg 目录下的所有 .msix 包一起上传（创建新草稿提交）
+          msstore publish msix_pkg -id "${{ secrets.MSSTORE_PRODUCT_ID }}" --no-commit
+
+          # 2. 清理 Markdown 符号并防止超过 1500 字符上限
+          $notes = $env:RELEASE_NOTES
+          if ([string]::IsNullOrWhiteSpace($notes)) {
+            $notes = "常规更新与问题修复。"
+          } else {
+            $notes = $notes -replace '(?m)^#+\s*', '' -replace '\*\*|__|~~|`', ''
+            if ($notes.Length -gt 1400) {
+              $notes = $notes.Substring(0, 1400) + "..."
+            }
+          }
+
+          # 3. 写入更新日志并正式提交审核
+          $subJson = msstore submission get "${{ secrets.MSSTORE_PRODUCT_ID }}" | ConvertFrom-Json
+          foreach ($lang in $subJson.listings.PSObject.Properties) {
+            $lang.Value.baseListing.releaseNotes = $notes
+          }
+          $subJson | ConvertTo-Json -Depth 20 | Out-File -Encoding utf8 submission.json
+
+          msstore submission update "${{ secrets.MSSTORE_PRODUCT_ID }}" (Get-Content -Raw submission.json)
+          msstore submission publish "${{ secrets.MSSTORE_PRODUCT_ID }}"
