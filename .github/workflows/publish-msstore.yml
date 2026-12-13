@@ -2,10 +2,17 @@ name: Publish to Microsoft Store
 
 on:
   release:
-    types: [published] # 每次在 GitHub 发布正式 Release 时自动触发
+    types: [released] # 发正式版，或把 Pre-release 改成正式版（Latest）时自动触发；发 Pre-release 不会触发
+  workflow_dispatch:  # 保留手动触发按钮，方便这次直接测试或以后失败重试
+    inputs:
+      tag:
+        description: '要发布的 Release 标签（留空默认发最新一个正式 Release）'
+        required: false
+        default: ''
 
 jobs:
   publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.release.prerelease == false
     runs-on: windows-latest
     steps:
       - name: 安装 Microsoft Store CLI
@@ -19,23 +26,34 @@ jobs:
             --clientId "${{ secrets.MSSTORE_CLIENT_ID }}" `
             --clientSecret "${{ secrets.MSSTORE_CLIENT_SECRET }}"
 
-      - name: 下载当前 Release 里的所有 .msix 安装包（含 AMD/x64 和 ARM）
+      - name: 下载 Release 里的所有 .msix 安装包（含 AMD/x64 和 ARM）
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_TAG: ${{ github.event.inputs.tag || github.event.release.tag_name }}
         run: |
           mkdir msix_pkg
-          gh release download "${{ github.event.release.tag_name }}" --pattern "*.msix" --dir msix_pkg
+          if ([string]::IsNullOrWhiteSpace($env:TARGET_TAG)) {
+            gh release download --repo "${{ github.repository }}" --pattern "*.msix" --dir msix_pkg
+          } else {
+            gh release download "$env:TARGET_TAG" --repo "${{ github.repository }}" --pattern "*.msix" --dir msix_pkg
+          }
           Get-ChildItem msix_pkg
 
       - name: 上传安装包、同步更新日志并送审
         env:
-          RELEASE_NOTES: ${{ github.event.release.body }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_TAG: ${{ github.event.inputs.tag || github.event.release.tag_name }}
         run: |
           # 1. 把 msix_pkg 目录下的所有 .msix 包一起上传（创建新草稿提交）
           msstore publish msix_pkg -id "${{ secrets.MSSTORE_PRODUCT_ID }}" --no-commit
 
-          # 2. 清理 Markdown 符号并防止超过 1500 字符上限
-          $notes = $env:RELEASE_NOTES
+          # 2. 获取对应 Release 的更新日志，清理 Markdown 符号并防止超过 1500 字符上限
+          if ([string]::IsNullOrWhiteSpace($env:TARGET_TAG)) {
+            $notes = gh release view --repo "${{ github.repository }}" --json body -q ".body"
+          } else {
+            $notes = gh release view "$env:TARGET_TAG" --repo "${{ github.repository }}" --json body -q ".body"
+          }
+
           if ([string]::IsNullOrWhiteSpace($notes)) {
             $notes = "常规更新与问题修复。"
           } else {
