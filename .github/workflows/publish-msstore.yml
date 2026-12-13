@@ -19,12 +19,18 @@ jobs:
         uses: microsoft/setup-msstore-cli@v1
 
       - name: 配置微软商店 API 凭证
+        env:
+          TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+          SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
+          CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
         run: |
           msstore reconfigure `
-            --tenantId "${{ secrets.MSSTORE_TENANT_ID }}" `
-            --sellerId "${{ secrets.MSSTORE_SELLER_ID }}" `
-            --clientId "${{ secrets.MSSTORE_CLIENT_ID }}" `
-            --clientSecret "${{ secrets.MSSTORE_CLIENT_SECRET }}"
+            --tenantId "$env:TENANT_ID" `
+            --sellerId "$env:SELLER_ID" `
+            --clientId "$env:CLIENT_ID" `
+            --clientSecret "$env:CLIENT_SECRET" `
+            -v
 
       - name: 下载 Release 里的所有 .msix 安装包（含 AMD/x64 和 ARM）
         env:
