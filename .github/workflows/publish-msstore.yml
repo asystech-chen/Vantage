@@ -44,18 +44,31 @@ jobs:
           }
           Get-ChildItem msix_pkg
 
-      - name: 上传安装包、同步更新日志并送审
+      - name: 合并安装包、同步更新日志并送审
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TARGET_TAG: ${{ github.event.inputs.tag || github.event.release.tag_name }}
         run: |
           $ErrorActionPreference = "Stop"
 
-          # 1. 把 msix_pkg 目录下的所有 .msix 包一起上传（-nc 表示先建草稿，暂不送审）
-          msstore publish msix_pkg -id "${{ secrets.MSSTORE_PRODUCT_ID }}" -nc
+          # 1. 如果有多个 .msix（如 AMD + ARM），用 Windows SDK 自带的 makeappx 合并为一个 .msixbundle
+          $msixFiles = Get-ChildItem -Path msix_pkg -Filter "*.msix"
+          if ($msixFiles.Count -eq 0) {
+            throw "未在 Release 中找到任何 .msix 文件"
+          } elseif ($msixFiles.Count -eq 1) {
+            $uploadFile = $msixFiles[0].FullName
+          } else {
+            $makeAppx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+            & $makeAppx.FullName bundle /d msix_pkg /p "release.msixbundle" /o
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $uploadFile = (Resolve-Path "release.msixbundle").Path
+          }
+
+          # 2. 上传单文件安装包（-nc 表示先建草稿，暂不送审）
+          msstore publish "$uploadFile" -id "${{ secrets.MSSTORE_PRODUCT_ID }}" -nc
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-          # 2. 获取对应 Release 的更新日志并合并为单个纯文本字符串
+          # 3. 获取对应 Release 的更新日志并合并为单个纯文本字符串
           if ([string]::IsNullOrWhiteSpace($env:TARGET_TAG)) {
             $rawNotes = gh release view --repo "${{ github.repository }}" --json body -q ".body"
           } else {
@@ -72,7 +85,7 @@ jobs:
             }
           }
 
-          # 3. 写入更新日志并正式提交审核
+          # 4. 写入更新日志并正式提交审核
           $subJson = msstore submission get "${{ secrets.MSSTORE_PRODUCT_ID }}" | ConvertFrom-Json
           foreach ($lang in $subJson.listings.PSObject.Properties) {
             $lang.Value.baseListing.releaseNotes = [string]$notes
