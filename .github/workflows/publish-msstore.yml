@@ -29,8 +29,7 @@ jobs:
             --tenantId "$env:TENANT_ID" `
             --sellerId "$env:SELLER_ID" `
             --clientId "$env:CLIENT_ID" `
-            --clientSecret "$env:CLIENT_SECRET" `
-            -v
+            --clientSecret "$env:CLIENT_SECRET"
 
       - name: 下载 Release 里的所有 .msix 安装包（含 AMD/x64 和 ARM）
         env:
@@ -50,15 +49,19 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TARGET_TAG: ${{ github.event.inputs.tag || github.event.release.tag_name }}
         run: |
-          # 1. 把 msix_pkg 目录下的所有 .msix 包一起上传（创建新草稿提交）
-          msstore publish msix_pkg -id "${{ secrets.MSSTORE_PRODUCT_ID }}" --no-commit
+          $ErrorActionPreference = "Stop"
 
-          # 2. 获取对应 Release 的更新日志，清理 Markdown 符号并防止超过 1500 字符上限
+          # 1. 把 msix_pkg 目录下的所有 .msix 包一起上传（-nc 表示先建草稿，暂不送审）
+          msstore publish msix_pkg -id "${{ secrets.MSSTORE_PRODUCT_ID }}" -nc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          # 2. 获取对应 Release 的更新日志并合并为单个纯文本字符串
           if ([string]::IsNullOrWhiteSpace($env:TARGET_TAG)) {
-            $notes = gh release view --repo "${{ github.repository }}" --json body -q ".body"
+            $rawNotes = gh release view --repo "${{ github.repository }}" --json body -q ".body"
           } else {
-            $notes = gh release view "$env:TARGET_TAG" --repo "${{ github.repository }}" --json body -q ".body"
+            $rawNotes = gh release view "$env:TARGET_TAG" --repo "${{ github.repository }}" --json body -q ".body"
           }
+          $notes = ($rawNotes -join "`n").Trim()
 
           if ([string]::IsNullOrWhiteSpace($notes)) {
             $notes = "常规更新与问题修复。"
@@ -72,9 +75,12 @@ jobs:
           # 3. 写入更新日志并正式提交审核
           $subJson = msstore submission get "${{ secrets.MSSTORE_PRODUCT_ID }}" | ConvertFrom-Json
           foreach ($lang in $subJson.listings.PSObject.Properties) {
-            $lang.Value.baseListing.releaseNotes = $notes
+            $lang.Value.baseListing.releaseNotes = [string]$notes
           }
           $subJson | ConvertTo-Json -Depth 20 | Out-File -Encoding utf8 submission.json
 
           msstore submission update "${{ secrets.MSSTORE_PRODUCT_ID }}" (Get-Content -Raw submission.json)
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
           msstore submission publish "${{ secrets.MSSTORE_PRODUCT_ID }}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
