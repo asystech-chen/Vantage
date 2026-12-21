@@ -70,6 +70,10 @@ chromium-ext-disable-confirm-body = 当前记录了 { $count } 个已安装的 C
 chromium-ext-disable-restore-signatures = 恢复扩展签名校验
 chromium-ext-disable-confirm-ok = 关闭
 
+chromium-ext-confirm-update-title = 替换已安装的扩展？
+chromium-ext-confirm-update-body = { $name } { $oldVersion } 已安装。安装此文件（{ $newVersion }）将替换它。扩展设置通常保留；如果新版本无法加载，旧版本也会停止工作。
+chromium-ext-update = 替换并安装
+
 chromium-ext-confirm-possible-title = 这个扩展可能无法完整工作
 chromium-ext-confirm-possible-body = 它使用的一些 Chrome API 在 Vantage 中缺失或只被部分支持。安装后可能无法工作，或行为不同。仍然安装吗？
 chromium-ext-confirm-likely-title = 这个扩展很可能不兼容

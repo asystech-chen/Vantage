@@ -408,7 +408,7 @@ new file mode 100644
 index 0000000..3feee1e
 --- /dev/null
 +++ b/browser/base/content/chromium-extensions/chromium-extensions.js
-@@ -0,0 +1,1503 @@
+@@ -0,0 +1,1511 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -1771,11 +1771,19 @@ index 0000000..3feee1e
 +  }
 +  const existing = await lazy.AddonManager.getAddonByID(current.id);
 +  if (existing) {
-+    $("reportNotes").textContent = await l10n(
-+      "chromium-ext-error-conflict",
-+      { version: existing.version }
-+    );
-+    return;
++    const replace = await showModal({
++      title: await l10n("chromium-ext-confirm-update-title"),
++      body: await l10n("chromium-ext-confirm-update-body", {
++        name: existing.name || current.name,
++        oldVersion: existing.version || "",
++        newVersion: current.version || "",
++      }),
++      ok: await l10n("chromium-ext-update"),
++      cancel: await l10n("chromium-ext-cancel"),
++    });
++    if (!replace) {
++      return;
++    }
 +  }
 +
 +  const installBtn = $("installBtn");
@@ -1958,7 +1966,7 @@ new file mode 100644
 index 0000000..5eb032c
 --- /dev/null
 +++ b/browser/locales/en-US/browser/chromium-extensions.ftl
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,83 @@
 +# This Source Code Form is subject to the terms of the Mozilla Public
 +# License, v. 2.0. If a copy of the MPL was not distributed with this
 +# file, You can obtain one at http://mozilla.org/MPL/2.0/.
@@ -2030,6 +2038,10 @@ index 0000000..5eb032c
 +chromium-ext-disable-confirm-body = { $count } installed Chrome extensions are recorded. Unsigned ones will be disabled when you turn this feature off. You can still manage them in about:addons.
 +chromium-ext-disable-restore-signatures = Restore add-on signature checks
 +chromium-ext-disable-confirm-ok = Disable
++
++chromium-ext-confirm-update-title = Replace the installed extension?
++chromium-ext-confirm-update-body = { $name } { $oldVersion } is already installed. Installing this file ({ $newVersion }) will replace it. Extension settings are usually kept, but the old version will stop working if the new one fails to load.
++chromium-ext-update = Replace and install
 +
 +chromium-ext-confirm-possible-title = This extension may not work fully
 +chromium-ext-confirm-possible-body = Some Chrome APIs it uses are missing or only partly supported in Vantage. It may install but fail to work, or behave differently. Install it anyway?
