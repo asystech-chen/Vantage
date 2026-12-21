@@ -1766,10 +1766,10 @@ var gLibrewolfPane = {
       });
     }
 
-    // 链接按钮 → 新标签页打开
+    // 链接按钮 → 新标签页打开（about: 页面需系统权限，否则会被安全策略拦截成空白页）
     let openTab = url => {
       try {
-        window.openWebLinkIn(url, "tab");
+        window.openTrustedLinkIn(url, "tab");
       } catch (e) {
         window.open(url, "_blank");
       }
@@ -1867,7 +1867,7 @@ var gLibrewolfPane = {
   initWorkspace() {
     let openTab = url => {
       try {
-        window.openWebLinkIn(url, "tab");
+        window.openTrustedLinkIn(url, "tab");
       } catch (e) {
         window.open(url, "_blank");
       }
@@ -1912,7 +1912,7 @@ var gLibrewolfPane = {
         });
       } catch (e) {
         try {
-          window.openWebLinkIn("about:chromiumextensions", "tab");
+          window.openTrustedLinkIn("about:chromiumextensions", "tab");
         } catch (e2) {
           window.open("about:chromiumextensions", "_blank");
         }
