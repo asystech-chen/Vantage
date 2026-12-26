@@ -241,7 +241,7 @@ new file mode 100644
 index 0000000..6649601
 --- /dev/null
 +++ b/toolkit/components/downloads/MultiThreadSaver.sys.mjs
-@@ -0,0 +1,1303 @@
+@@ -0,0 +1,1311 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -329,7 +329,13 @@ index 0000000..6649601
 +/**
 + * Saver that downloads a file using multiple parallel HTTP Range requests.
 + */
-+export var MultiThreadSaver = function () {};
++export var MultiThreadSaver = function () {
++  // Per-instance mutable state: these must never be shared through the
++  // prototype, otherwise canceling one download cancels the channels of
++  // every other active multithreaded download.
++  this._channels = [];
++  this._partFiles = [];
++};
 +
 +MultiThreadSaver.prototype = {
 +  /**
@@ -372,6 +378,8 @@ index 0000000..6649601
 +    // when the download is restarted after being canceled (mirrors the
 +    // native DownloadCopySaver).
 +    this._canceled = false;
++    this._channels = [];
++    this._partFiles = [];
 +    let download = this.download;
 +    let targetPath = download.target.path;
 +    let partFilePath = download.target.partFilePath;
