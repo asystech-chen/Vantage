@@ -345,3 +345,6 @@ vantage-chromium-ext-heading = Chrome 擴充功能相容
 vantage-chromium-ext-description = 將 Chrome 擴充功能（.crx 或 .zip）匯入為未簽署擴充功能。實驗功能：相容範圍有限，啟用後會關閉整個瀏覽器的擴充功能簽章檢查。
 vantage-chromium-ext-button = 開啟 Chrome 擴充功能相容…
 vantage-chromium-ext-note = 只安裝你信任的檔案。Chrome 擴充功能未經 Mozilla 審核。之後關閉此功能會停用透過它安裝的未簽署擴充功能。
+performance-allow-hw-accel =
+    .label = 可用時開啟硬體加速（重新啟動瀏覽器後生效）
+    .accesskey = r

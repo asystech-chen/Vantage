@@ -367,3 +367,6 @@ vantage-chromium-ext-heading = Chrome extension compatibility
 vantage-chromium-ext-description = Import Chrome extensions (.crx or .zip) as unsigned add-ons. Experimental: compatibility is limited, and enabling it turns off add-on signature checks for the whole browser.
 vantage-chromium-ext-button = Open Chrome extension compatibility…
 vantage-chromium-ext-note = Only install files you trust. Chrome extensions are not reviewed by Mozilla. Turning this off later disables unsigned add-ons installed through it.
+performance-allow-hw-accel =
+    .label = Use hardware acceleration when available (requires browser restart)
+    .accesskey = r

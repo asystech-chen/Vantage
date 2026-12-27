@@ -344,3 +344,6 @@ vantage-chromium-ext-heading = Chrome 插件兼容
 vantage-chromium-ext-description = 把 Chrome 插件（.crx 或 .zip）导入为未签名扩展。实验功能：兼容范围有限，启用后会关闭整个浏览器的扩展签名校验。
 vantage-chromium-ext-button = 打开 Chrome 插件兼容…
 vantage-chromium-ext-note = 只安装你信任的文件。Chrome 插件未经 Mozilla 审核。之后关闭此功能会禁用通过它安装的未签名扩展。
+performance-allow-hw-accel =
+    .label = 自动启用硬件加速（重启浏览器后生效）
+    .accesskey = r
