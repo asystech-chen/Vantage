@@ -655,6 +655,18 @@
     </vbox>
   </vbox>
 
+  <hbox>
+    <checkbox id="vantage-enterprise-roots-checkbox" data-l10n-id="vantage-enterprise-roots-checkbox" preference="security.enterprise_roots.enabled" flex="1" />
+    <html:label for="vantage-enterprise-roots-collapse" class="sidebar-footer-link" pack="end"> <image class="sidebar-footer-icon help-icon"/> </html:label>
+  </hbox>
+  <vbox class="librewolf-collapse indent">
+    <html:input type="checkbox" id="vantage-enterprise-roots-collapse" />
+    <vbox class="librewolf-collapsed tracking-protection-ui content-blocking-category">
+      <label data-l10n-id="vantage-enterprise-roots-description" />
+      <html:div> <image src="chrome://global/skin/icons/warning.svg" /> <label data-l10n-id="vantage-enterprise-roots-warning" class="librewolf-warning" /> </html:div>
+    </vbox>
+  </vbox>
+
 </groupbox>
 
 <groupbox hidden="true" data-category="paneVantage">

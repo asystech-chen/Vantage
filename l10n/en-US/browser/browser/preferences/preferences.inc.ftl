@@ -73,6 +73,10 @@ librewolf-font-vis-description = Only expose base system fonts to websites, prev
 vantage-insecure-field-warning-checkbox =
     .label = Also show “connection is not secure” warning on LAN pages
 vantage-insecure-field-warning-description = By default the warning appears only on public HTTP pages. Enable this to show it on LAN pages too, including IP addresses and local hostnames.
+vantage-enterprise-roots-checkbox =
+    .label = Trust system root certificates (local/enterprise certificates)
+vantage-enterprise-roots-description = When enabled, the browser uses the operating system certificate store, so sites signed by locally or internally installed self-signed/proxy root CAs are accepted. Restart the browser for the change to take effect.
+vantage-enterprise-roots-warning = Trusting the system certificate store also trusts any root certificate installed there. Enable this only if you know where those certificates come from.
 
 librewolf-xorigin-ref-checkbox =
     .label = Limit cross-origin referrers

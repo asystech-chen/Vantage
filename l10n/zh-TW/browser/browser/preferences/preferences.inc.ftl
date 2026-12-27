@@ -63,6 +63,10 @@ librewolf-font-vis-description = 僅向網站暴露基礎系統字型，防止�
 vantage-insecure-field-warning-checkbox =
     .label = 在區域網路頁面也顯示「連線不安全」提示
 vantage-insecure-field-warning-description = 預設只在公網 HTTP 頁面提示。開啟後，以 IP 或主機名稱存取的內網 HTTP 頁面也會顯示此提示。
+vantage-enterprise-roots-checkbox =
+    .label = 信任系統根憑證（本機/企業憑證）
+vantage-enterprise-roots-description = 開啟後，瀏覽器使用作業系統憑證儲存區：由本機或內網安裝的自簽/代理根憑證簽發的站台憑證可正常通過驗證。變更後需重新啟動瀏覽器才會生效。
+vantage-enterprise-roots-warning = 信任系統憑證儲存區也表示信任系統中安裝的任意根憑證，請只在確知來源時開啟。
 
 librewolf-xorigin-ref-checkbox =
     .label = 限制跨域引用

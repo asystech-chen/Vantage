@@ -2754,6 +2754,10 @@ librewolf-font-vis-description = 仅使暴露基准系统字体到网站（全�
 vantage-insecure-field-warning-checkbox =
     .label = 在局域网页面也显示“连接不安全”提示
 vantage-insecure-field-warning-description = 默认只在公网 HTTP 页面提示。开启后，用 IP 或主机名访问的内网 HTTP 页面也会显示该提示。
+vantage-enterprise-roots-checkbox =
+    .label = 信任系统根证书（本地/企业证书）
+vantage-enterprise-roots-description = 开启后，浏览器使用操作系统证书库：由本机或内网安装的自签/代理根证书签发的站点证书可正常通过验证。更改后需重启浏览器生效。
+vantage-enterprise-roots-warning = 信任系统证书库意味着也信任系统里安装的任意根证书，请只在确知来源时开启。
 
 librewolf-xorigin-ref-checkbox =
     .label = 界限交叉-origin 推荐人
